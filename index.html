@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="waribashi-version" content="11/24-1">
+<meta name="waribashi-version" content="11/24-2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="指の本数を足して、相手の両手を消したら勝ち。教室の手遊び「わりばし」をスマホで。">
 <meta property="og:title" content="わりばし対戦">
@@ -3105,14 +3105,14 @@ body.ui-pastel .gs-r{transform:scaleX(-1)}
 body.ui-pastel .gs-arr:active{opacity:.7}
 body.ui-pastel .gs-art{align-self:stretch;display:grid;place-items:center;min-height:0;touch-action:pan-y;filter:drop-shadow(0 6px 6px rgba(70,40,10,.25))}
 body.ui-pastel .gshow{min-height:0}
-body.ui-pastel .gs-art{height:100%;overflow:visible;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+body.ui-pastel .gs-art{height:100%;overflow:visible;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);container-type:size}
 body.ui-pastel .gs-art .cf{width:auto;height:min(100%,200px);aspect-ratio:100/130}
 body.ui-pastel .gs-art .cf svg{width:100%;height:100%}
 body.ui-pastel .gs-art .cf .fg{stroke:var(--pb)}
-body.ui-pastel .gs-art .bsw{width:min(230px,86%);max-width:none}
-body.ui-pastel .gs-art .bsw .board{border-width:8px;padding:clamp(10px,4svh,30px) 0}
-body.ui-pastel .gs-art .bsw svg{width:clamp(36px,9svh,64px)}
-body.ui-pastel .gs-art .pswatch{display:block;width:min(220px,100%);height:64px;border-radius:12px;box-shadow:0 0 0 2px var(--pb)}
+body.ui-pastel .gs-art .bsw{width:min(230px,90cqw,140cqh);max-width:none}
+body.ui-pastel .gs-art .bsw .board{width:100%;min-width:0;aspect-ratio:1.55;padding:0;border-width:7px;overflow:hidden}
+body.ui-pastel .gs-art .bsw svg{width:auto;height:min(84px,33cqw,50cqh)}
+body.ui-pastel .gs-art .pswatch{display:block;width:min(220px,100%);height:min(64px,60cqh);border-radius:12px;box-shadow:0 0 0 2px var(--pb)}
 @media (prefers-reduced-motion:no-preference){body.ui-pastel .gs-art > *{animation:gsIn .25s ease-out}}
 @keyframes gsIn{from{opacity:0;transform:scale(.9)}}
 body.ui-pastel #shopGacha .gb-txt{grid-column:1/-1;grid-row:3;position:relative;min-height:124px;padding:32px 16px 14px;align-content:end;gap:3px;border-radius:16px;border:2.7px solid #fff;
@@ -3136,11 +3136,11 @@ body.ui-pastel #shopGacha .gbtns .btn:active:not(:disabled){transform:skewX(-14d
 body.ui-pastel #shopGacha .gbtns .btn:disabled{opacity:1;filter:grayscale(.75) brightness(.95)}
 body.ui-pastel #gPullT{grid-column:1/-1;grid-row:5;min-height:46px;border:2.4px solid var(--pb);border-radius:23px;background:var(--pcream);color:var(--pb);font:700 16px/1.2 "M PLUS Rounded 1c",sans-serif;box-shadow:inset 0 0 0 1.5px #fff,var(--pshadow)}
 body.ui-pastel #gRates,body.ui-pastel #gShop{grid-column:1/-1}
-@media (max-height:700px){
-  body.ui-pastel #shopGacha{gap:10px 12px}
-  body.ui-pastel #shopGacha .gmore{margin-top:6px}
-  body.ui-pastel #shopGacha .gb-txt{min-height:0;padding-top:30px;padding-bottom:10px}
-  body.ui-pastel #shopGacha .gb-h{font-size:19px}
+@media (max-height:820px){
+  body.ui-pastel #shopGacha{gap:9px 12px}
+  body.ui-pastel #shopGacha .gmore{margin-top:14px}
+  body.ui-pastel #shopGacha .gb-txt{min-height:0}
+  body.ui-pastel #gPullT{min-height:42px}
 }
 
 /* ---------- ショップ: a mint box with three tabs, a cream page inside that scrolls ---------- */
@@ -3324,9 +3324,21 @@ body.ui-pastel #scrEvents .evcard[data-go="event"]:first-child .ev-art::before{c
   background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%235f3411%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%2211%22 width=%2216%22 height=%229.5%22 rx=%221.5%22/%3E%3Crect x=%222.8%22 y=%227.5%22 width=%2218.4%22 height=%224%22 rx=%221%22/%3E%3Cpath d=%22M12 7.5v13%22/%3E%3Cpath d=%22M12 7.5c-1.6-3.6-6-4.2-5.6-1.6.3 1.6 3.4 1.6 5.6 1.6zM12 7.5c1.6-3.6 6-4.2 5.6-1.6-.3 1.6-3.4 1.6-5.6 1.6z%22/%3E%3C/svg%3E") 4px center/13px no-repeat;color:var(--pb);font:700 9.5px/14px "M PLUS Rounded 1c",sans-serif;white-space:nowrap}
 body.ui-pastel #scrEvents .evcard:first-child .ev-art > *{filter:drop-shadow(0 2px 3px rgba(40,20,80,.25))}
 body.ui-pastel #scrEvents .evcard:first-child::after{border-width:2px;padding:0 18px 0 6px;font-size:13.5px;background-position:right 7px center,0 0}
+@media (max-height:820px){
+  body.ui-pastel #shopGacha .gb-txt{gap:4px;padding:29px 12px 9px}
+  body.ui-pastel #shopGacha .gb-h{font-size:22px}
+  body.ui-pastel #shopGacha .gb-rib{font-size:12.5px}
+  body.ui-pastel #shopGacha .gb-time{font-size:13px;line-height:23px}
+  body.ui-pastel #shopGacha .gbtns .btn{min-height:62px}
+}
 @media (max-height:700px){
-  body.ui-pastel #shopGacha .gb-txt{gap:4px;padding:28px 12px 8px}
-  body.ui-pastel #shopGacha .gb-h{font-size:20px;-webkit-text-stroke-width:5px}
+  body.ui-pastel #shopGacha{gap:7px 12px}
+  body.ui-pastel #shopGacha .gmore{margin-top:12px}
+  body.ui-pastel #shopGacha .gb-rib{display:none}
+  body.ui-pastel #shopGacha .gbtns .btn{min-height:56px}
+  body.ui-pastel #shopGacha .gbtns .btn > span:first-child{font-size:21px}
+  body.ui-pastel #gPullT{min-height:38px}
+  body.ui-pastel #shopGacha .gb-h{font-size:20px}
   body.ui-pastel #shopGacha .gb-rib{font-size:12px}
   body.ui-pastel #shopGacha .gb-time{font-size:12.5px;line-height:22px}
   body.ui-pastel .gs-name{padding-top:2px;padding-bottom:2px}
@@ -5228,7 +5240,7 @@ const SPLASH_MS = 2600;
 const QUEUE_FRESH = 15000, HEARTBEAT_MS = 5000, RESCAN_MS = 2500, JOIN_WAIT = 12000;
 const ELO_K = 32, BASE_RATE = 1500;
 
-const APP_VERSION = '11/24-1';
+const APP_VERSION = '11/24-2';
 // ----- New version: the page's <head> carries its version (build.py writes it). Now and then, and whenever the app comes
 // back to the front, read the head of the live page; if its version differs, offer a reload. ?debug&vfast checks every few seconds.
 const VER_FAST = (() => { try { const q = new URLSearchParams(location.search); return q.has('debug') && q.has('vfast'); } catch(e) { return false; } })();
