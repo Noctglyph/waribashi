@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="waribashi-version" content="11/27-3">
+<meta name="waribashi-version" content="11/27-4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="指の本数を足して、相手の両手を消したら勝ち。教室の手遊び「わりばし」をスマホで。">
 <meta property="og:title" content="わりばし対戦">
@@ -123,7 +123,7 @@ body.tabs .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .myrank .mr-pos small{font-size:16px;margin-left:2px}
 .myrank .mr-rate{font-family:var(--font-display);font-size:26px;line-height:1.2}
 .myrank .mr-rec{font-size:13px;color:var(--chalk-soft);font-variant-numeric:tabular-nums}
-.pf-plate{display:block}
+.pf-plate{display:block}.pf-plate[hidden]{display:none}
 .back{min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--chalk-soft);font-weight:700;cursor:pointer}
 .back:hover{border-color:var(--chalk-soft)}
 .back:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
@@ -3009,6 +3009,7 @@ a.mn-t{text-decoration:none}
 
 /* ===================== Collection ===================== */
 .coll .shead{justify-content:space-between}
+.cl-body,.rg-body,.rg-dock,.rg-dock-s{display:contents}
 .cl-book{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px 4px 5px;border-radius:999px;border:2px solid var(--wood);background:var(--panel);color:var(--chalk);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .cl-book .bb-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--coin);color:#2a2311;font-family:var(--font-display);font-size:15px}
 .cl-book .bb-p{font-family:var(--font-display);font-weight:400;font-size:15px;color:var(--coin)}
@@ -3688,6 +3689,237 @@ body.ui-pastel #scrEvents .evcard:first-child::after{border-width:2px;padding:0 
 
 /* ---------- other screens: start under the menu square ---------- */
 body.ui-pastel .screen:not(#scrHome):not(#scrGame){padding-top:42px}
+/* ==== phone shell ==== */
+/* ==================== the phone shell (standard look) ====================
+   One phone screen high (100dvh): the top bar, the screen, the tab bar — like a phone game, not a long web page.
+   The page itself never scrolls: a screen scrolls inside itself under its title row, and the busy screens
+   (shop, friends, events, 編成) scroll only their list. Safe areas (notch, home bar, side bars) are kept clear. */
+/* (the page's own notch padding on the root is taken over by the shell: the top bar and the tab bar keep clear of it) */
+html:has(body.ui-pastel){height:100%;overflow:hidden;overscroll-behavior:none;padding-top:0;padding-bottom:0}
+body.ui-pastel{--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));
+  height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-block:0;overscroll-behavior:none}
+body.ui-pastel.tabs{padding-bottom:0}
+body.ui-pastel > .app{flex:1 1 auto;min-height:0;width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:0;padding-top:env(safe-area-inset-top,0px)}
+
+/* ---- the top: one row — face and level, jewels and coins, the menu square ---- */
+body.ui-pastel .topbar{flex:none;position:relative;top:auto;z-index:30;width:100%;height:60px;max-width:560px;margin:0 auto}
+body.ui-pastel.scrolled .topbar::before{display:none}
+body.ui-pastel .tb-me{left:-6px;top:4px;width:auto;height:52px}
+body.ui-pastel .tb-ava{width:52px;height:52px;border-width:3.5px}
+body.ui-pastel .tb-lv{left:22px;top:9px;width:clamp(64px,calc(100vw - 250px),150px);height:34px;padding:4px 0 0 36px}
+body.ui-pastel .tb-lv::before{left:37px}
+body.ui-pastel .tb-money{right:66px;top:5px}
+body.ui-pastel .tb-menu{top:4px;width:52px;height:52px}
+/* the battle itself has its own bar: the app's top steps aside there */
+body.ui-pastel[data-scr="game"] .topbar{display:none}
+
+/* ---- the tab bar: the last row of the phone (never over the screen), clear of the home bar ---- */
+body.ui-pastel .tabbar{position:relative;left:auto;right:auto;bottom:auto;flex:none;
+  margin:0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl));padding:6px max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+body.ui-pastel .tabbar[hidden]{display:none}
+body.ui-pastel:not(.tabs) .app{padding-bottom:env(safe-area-inset-bottom,0px)}
+body.ui-pastel.tabs .toast{bottom:calc(92px + max(8px,env(safe-area-inset-bottom,0px)))}
+
+/* ---- a screen: fills what is left and scrolls inside (edge to edge, so shadows aren't cut) ---- */
+body.ui-pastel .app > .screen{flex:1 1 auto;min-height:0;width:auto;max-width:none;align-content:start;grid-auto-rows:max-content;
+  margin:0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl));padding:6px var(--gr) 18px var(--gl);
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+body.ui-pastel .app > .screen::-webkit-scrollbar{display:none}
+body.ui-pastel .app > .screen[hidden]{display:none}
+body.ui-pastel .app > .screen.narrow{padding-left:max(var(--gl),calc(50% - 264px));padding-right:max(var(--gr),calc(50% - 264px))}
+body.ui-pastel .screen:not(#scrHome):not(#scrGame){padding-top:6px}
+/* the title row (もどる・title) stays at the top; once the screen scrolls it gets a paper band */
+body.ui-pastel .app > .screen > .shead{position:sticky;top:-6px;z-index:6;margin-top:-6px;padding:6px 0 4px}
+body.ui-pastel .app > .screen > .shead::before{content:"";position:absolute;inset:0 -100vmax;z-index:-1;background:#fbf4ea;box-shadow:0 6px 12px -4px rgba(70,40,10,.25);opacity:0;transition:opacity .15s}
+body.ui-pastel .app > .screen.scr-up > .shead::before{opacity:1}
+body.ui-pastel .app > .screen > .shead[hidden]{display:none}
+
+/* ---- screens that fit the phone: a column, the list in it scrolls ---- */
+body.ui-pastel .app > :is(#scrHome,#scrShop,#scrFriends,#scrEvents,#scrPlate):not([hidden]){display:flex;flex-direction:column;gap:10px;overflow:hidden}
+body.ui-pastel .app > :is(#scrShop,#scrFriends,#scrEvents,#scrPlate) > *{flex:none}
+
+/* home: the classroom fills the screen (no measuring) */
+body.ui-pastel #scrHome{padding-bottom:6px}
+body.ui-pastel #scrHome .hboard{flex:1 1 auto;height:auto;min-height:0}
+body.ui-pastel .hscene .hrail{top:0}
+/* tall phones: the character stays between the banner and the squares on the right */
+body.ui-pastel .hscene .hchar{max-width:calc(100% - 150px)}
+body.ui-pastel #scrHome > .note{flex:none}
+
+/* ガチャ and ショップ (one screen, two tabs): the box takes what is left */
+body.ui-pastel #scrShop .ps-box,body.ui-pastel #shopGacha{flex:1 1 auto;height:auto;min-height:0;margin-top:0}
+body.ui-pastel #shopGacha:has(#gRates:not([hidden])),body.ui-pastel #shopGacha:has(#gShop:not([hidden])){overflow-y:auto;scrollbar-width:none}
+
+/* フレンド: the box takes what is left; on the list tab the code is one line and only the friends scroll */
+body.ui-pastel #scrFriends .pf-box{flex:1 1 auto;height:auto;min-height:0;margin-top:0}
+body.ui-pastel #scrFriends[data-pf="list"] .pf-in{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px}
+body.ui-pastel #scrFriends[data-pf="list"] #frPanel{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;gap:12px}
+body.ui-pastel #scrFriends[data-pf="list"] #frPanel > *{flex:none}
+body.ui-pastel #scrFriends[data-pf="list"] #frListBox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+body.ui-pastel #scrFriends[data-pf="list"] #frListBox > *{flex:none}
+body.ui-pastel #scrFriends[data-pf="list"] #frList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-inline:-4px;padding-inline:4px}
+/* the code: one line — what it is, the code, コピー; the hint under it in small type */
+body.ui-pastel #scrFriends[data-pf="list"] #frCodeBox{display:grid;gap:2px;padding:8px 12px 9px!important}
+body.ui-pastel #frCodeBox h3{margin:0!important;font-size:13px!important;line-height:1.35!important}
+body.ui-pastel #frCodeBox .codebox{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:0;min-width:0}
+body.ui-pastel #frCodeBox .codebox b{font-size:24px;line-height:1.25;letter-spacing:.04em}
+body.ui-pastel #frCodeBox .codebox .btn{min-height:36px}
+body.ui-pastel #frCodeBox .note{margin:0;line-height:1.4}
+
+/* イベント: the title stays, the list scrolls */
+body.ui-pastel #scrEvents .evlist{grid-auto-rows:max-content;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl));padding:14px var(--gr) 12px var(--gl);width:auto;max-width:none;align-content:start}
+body.ui-pastel #scrEvents .evlist::-webkit-scrollbar{display:none}
+
+/* 編成: the loadout and what I wear on top, the collection under the tabs scrolls */
+body.ui-pastel #scrPlate .cl-body{display:grid;gap:12px;align-content:start;grid-auto-rows:max-content;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  margin:0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl));padding:2px var(--gr) 12px var(--gl);width:auto;max-width:none}
+body.ui-pastel #scrPlate .cl-body::-webkit-scrollbar{display:none}
+/* …kept small so the collection has room: the loadout as rows, what I wear as a 2×2 list */
+body.ui-pastel #scrPlate{gap:8px}
+body.ui-pastel #scrPlate > .shead{padding-bottom:0}
+body.ui-pastel #scrPlate .pl-lo{gap:8px;padding:10px 12px 12px}
+body.ui-pastel #scrPlate .pl-lo .hub-h{margin:0;gap:8px}
+body.ui-pastel #scrPlate .pl-lo .hub-h h3{font-size:16px}
+body.ui-pastel #scrPlate .pl-lo .hub-n{display:none}
+body.ui-pastel #scrPlate .lo{display:grid;gap:8px}
+body.ui-pastel #scrPlate .lo-c{grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:6px 8px}
+body.ui-pastel #scrPlate .lo-c .lo-fig .cav,body.ui-pastel #scrPlate .lo-c .lo-fig .bfc,body.ui-pastel #scrPlate .lo-c .lo-fig .bfc svg,body.ui-pastel #scrPlate .lo-c .lo-fig.any{width:44px;height:44px}
+body.ui-pastel #scrPlate .lo-c .lo-tx{gap:1px}
+body.ui-pastel #scrPlate .lo-c .lo-k{display:none}
+body.ui-pastel #scrPlate .lo-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;line-height:1.4}
+body.ui-pastel #scrPlate .lo-hands{gap:8px}
+body.ui-pastel #scrPlate .lo-h{grid-template-columns:32px minmax(0,1fr);justify-items:start;align-items:center;gap:0 8px;padding:6px 8px;text-align:left}
+body.ui-pastel #scrPlate .lo-h > *{grid-column:2;min-width:0;max-width:100%}
+body.ui-pastel #scrPlate .lo-h .lo-fig{grid-column:1;grid-row:1/span 4}
+body.ui-pastel #scrPlate .lo-h .lo-fig .cf{width:28px}
+body.ui-pastel #scrPlate .lo-h .lo-k{justify-self:start;font-size:11px;line-height:1.3}
+body.ui-pastel #scrPlate .lo-h .lo-n{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.ui-pastel #scrPlate .lo-h .abl{justify-content:flex-start;flex-wrap:nowrap;overflow:hidden}
+body.ui-pastel #scrPlate .cl-hero{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px 10px}
+body.ui-pastel #scrPlate .cl-look{width:76px}
+body.ui-pastel #scrPlate .cl-look .bsw .board{padding:10px 0;border-width:4px}
+body.ui-pastel #scrPlate .cl-look .bsw svg{width:34px}
+body.ui-pastel #scrPlate .cl-k{margin:0 0 2px;font-size:12px}
+body.ui-pastel #scrPlate .cl-now{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:1px 8px;font-size:12.5px}
+body.ui-pastel #scrPlate .cl-now dt{font-size:11px}
+body.ui-pastel #scrPlate .cl-tabs{position:relative;top:auto}
+body.ui-pastel #scrPlate .lo-tx > *{max-width:100%;min-width:0;overflow:hidden}
+body.ui-pastel #scrPlate .lo-c .abl{flex-wrap:nowrap}
+/* short phones: what I wear steps aside (each tab still marks it) so the collection keeps its room */
+@media (max-height:720px){
+  body.ui-pastel #scrPlate .cl-hero{display:none}
+}
+/* the tower's entrance: the tower drawing takes what is left, the start button always in sight (it scrolls on tiny phones) */
+body.ui-pastel #scrTower[data-v="gate"]:not([hidden]){display:flex;flex-direction:column;gap:8px}
+body.ui-pastel #scrTower[data-v="gate"] > .shead{flex:none}
+body.ui-pastel #scrTower[data-v="gate"] #rgGate{flex:1 0 auto;display:flex;flex-direction:column}
+body.ui-pastel #scrTower[data-v="gate"] .rg-gate{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;padding:12px 12px 10px}
+body.ui-pastel #scrTower[data-v="gate"] .rg-art{flex:1 1 auto;min-height:90px;aspect-ratio:auto}
+body.ui-pastel #scrTower[data-v="gate"] .rg-best b{font-size:24px}
+body.ui-pastel #scrTower[data-v="gate"] .rg-lo{gap:6px}
+body.ui-pastel #scrTower[data-v="gate"] .rg-lo-t{padding:6px 4px}
+body.ui-pastel #scrTower[data-v="gate"] .rg-lo-f{height:40px}
+body.ui-pastel #scrTower[data-v="gate"] .rg-lo-f :is(.cav,.bfc){width:38px;height:38px}
+body.ui-pastel #scrTower[data-v="gate"] .rg-art > div{position:absolute;inset:0}
+body.ui-pastel #scrTower[data-v="gate"] .rg-sub{margin:-6px 0 0}
+body.ui-pastel #scrTower[data-v="gate"] .rg-lo{padding:8px 10px}
+body.ui-pastel #scrTower[data-v="gate"] .rg-links button{padding:4px 12px}
+
+/* ==================== わりばしの塔 on a climb: the tower takes the whole phone ==================== */
+.rg-top{gap:8px;padding:10px 12px}
+.rg-top[hidden]{display:none}
+.rg-top-r{display:flex;align-items:center;gap:10px;min-width:0}
+.rg-top-r .rg-fl{margin:0 0 0 auto;white-space:nowrap}
+.rg-top-r .rg-pt{margin:0;white-space:nowrap}
+.rg-top-r .rg-fl b{font-size:24px}
+.rg-back{flex:none;min-height:36px;padding:0 12px;border:1.5px solid var(--rn-line);border-radius:18px;background:rgba(255,255,255,.08);color:var(--rn-t);font:inherit;font-size:14px;cursor:pointer}
+.rg-top .rg-quit{flex:none;justify-self:auto;min-height:36px;padding:0 10px;border:1.5px solid rgba(255,154,138,.45);border-radius:18px;background:none;color:#ffb3a6;font-size:12.5px;text-decoration:none}
+.rg-top .rg-quit.arm{background:#e2566b;border-color:#e2566b;color:#fff}
+.rg-top .rg-quit[hidden]{display:none}
+.rg-top .rg-omrow{padding:6px 10px}
+.rg-top .rg-tiles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.rg-top .rg-tiles::-webkit-scrollbar{display:none}
+.rg-top .rg-tile{flex:none}
+#scrTower:not([data-v="gate"]) > .shead{display:none}
+.rg-chips[hidden]{display:none}
+#scrTower .rg-hd{display:none}
+
+body.ui-pastel.rg-run .topbar,body.ui-pastel.rg-run .tabbar{display:none}
+body.ui-pastel.rg-run .app{padding-top:0;padding-bottom:0}
+body.ui-pastel.rg-run #scrTower{display:flex;flex-direction:column;gap:0;overflow:hidden;padding:0;
+  background:radial-gradient(ellipse 120% 40% at 50% 0%,#2a3670,transparent 70%),linear-gradient(180deg,#1f2850,#151b38)}
+/* the bar: back, floor, 冒険pt, give up; the おまもり under them */
+body.ui-pastel.rg-run .rg-top{flex:none;position:relative;z-index:3;display:grid;gap:6px;border-radius:0;box-shadow:0 6px 14px -6px rgba(5,8,25,.7);
+  padding:calc(env(safe-area-inset-top,0px) + 8px) var(--gr) 8px var(--gl);background:rgba(18,24,52,.96)}
+body.ui-pastel.rg-run .rg-top > *{width:100%;max-width:560px;margin:0 auto}
+body.ui-pastel.rg-run .rg-top-r .rg-pt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* narrow phones: the bar's row tightened so あきらめる stays on screen */
+@media (max-width:370px){
+  body.ui-pastel.rg-run .rg-top-r{gap:6px}
+  body.ui-pastel.rg-run .rg-back{padding:0 9px}
+  body.ui-pastel.rg-run .rg-top-r .rg-fl b{font-size:20px}
+  body.ui-pastel.rg-run .rg-top .rg-quit{padding:0 7px;font-size:11.5px}
+}
+/* a view: the dark world fills the rest; what you read scrolls (rarely), what you press stays at the bottom */
+body.ui-pastel.rg-run #scrTower > .rg-v:not([hidden]){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:600px;margin:0 auto}
+body.ui-pastel.rg-run #scrTower .rg-v > .rg-night{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:0;padding:0;border-radius:0;background:none;box-shadow:none;overflow:hidden}
+body.ui-pastel.rg-run .rg-body{display:grid;gap:10px;align-content:start;grid-auto-rows:max-content;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px var(--gr) 12px var(--gl)}
+body.ui-pastel.rg-run .rg-body::-webkit-scrollbar{display:none}
+body.ui-pastel.rg-run .rg-dock{display:grid;gap:8px;flex:none;position:relative;z-index:2;padding:10px var(--gr) max(12px,env(safe-area-inset-bottom,0px)) var(--gl);
+  background:rgba(18,24,52,.96);box-shadow:0 -6px 14px -6px rgba(5,8,25,.7)}
+body.ui-pastel.rg-run .rg-dock-s{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.ui-pastel.rg-run .rg-dock-s .rg-own{margin:0;font-size:12.5px;white-space:nowrap}
+body.ui-pastel.rg-run .rg-dock-s .rg-link{padding:4px 0;font-size:13.5px;white-space:nowrap}
+@media (max-height:700px){
+  body.ui-pastel.rg-run .rg-pickc .rg-q{display:none}
+  body.ui-pastel.rg-run .rg-big{font-size:21px}
+}
+/* the map: only the map scrolls; the choice and the button stay under it */
+body.ui-pastel.rg-run .rg-mapc .rg-graph{flex:1 1 auto;height:auto;min-height:0;margin:0;border-radius:0}
+body.ui-pastel.rg-run .rg-mapc .rg-gin{margin:0 calc(var(--gr) + 18px) 0 calc(var(--gl) + 20px)}
+body.ui-pastel.rg-run .rg-mapc .rg-dock{gap:8px}
+body.ui-pastel.rg-run .rg-mapc .rg-desc{padding:10px 12px}
+body.ui-pastel.rg-run .rg-mapc .rg-chips{flex-wrap:nowrap}
+body.ui-pastel.rg-run .rg-mapc .rg-chip{flex:1 1 0;justify-content:center;min-width:0;padding:8px 10px}
+body.ui-pastel.rg-run .rg-mapc .rg-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the dock kept low so the map gets the room: the chip already names the place, so just its line of help, and the rival */
+body.ui-pastel.rg-run .rg-mapc .rg-dock:has(#rgChips:not([hidden])) .rg-q{display:none}
+body.ui-pastel.rg-run .rg-mapc .rg-desc{gap:6px;padding:8px 12px}
+body.ui-pastel.rg-run .rg-mapc .rg-dk{display:block;padding-left:9px;border-left:3px solid var(--nc)}
+body.ui-pastel.rg-run .rg-mapc .rg-dk .rgi,body.ui-pastel.rg-run .rg-mapc .rg-dk b{display:none}
+body.ui-pastel.rg-run .rg-mapc .rg-dk small{font-size:12px;line-height:1.45}
+body.ui-pastel.rg-run .rg-mapc .rg-foe{grid-template-columns:40px minmax(0,1fr);gap:8px}
+body.ui-pastel.rg-run .rg-mapc .rg-foe-f .cav,body.ui-pastel.rg-run .rg-mapc .rg-foe-f .bfc{width:40px;height:40px}
+body.ui-pastel.rg-run .rg-mapc .rg-go{min-height:52px}
+body.ui-pastel.rg-run .rg-top .rg-omrow{padding:4px 10px}
+/* the end of a climb: the result fills the screen, the two buttons under it */
+body.ui-pastel.rg-run #rgEnd .rg-body{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+
+/* ==================== the battle: the board and its buttons fill the phone; the record and analysis are under it ==================== */
+body.ui-pastel #scrGame{padding-top:6px;padding-bottom:10px}
+body.ui-pastel #scrGame .play{min-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+body.ui-pastel #scrGame .play > *{flex:none}
+body.ui-pastel #scrGame .play > .board-wrap{flex:1 1 auto;min-height:0}
+body.ui-pastel #scrGame .board{align-content:space-evenly}
+/* hands sized by the phone's height too, so a short phone keeps the whole board in sight */
+body.ui-pastel #scrGame .hand{width:clamp(64px,min(27vw,calc((100dvh - 452px) / 2.6)),140px)}
+/* a tower game: my おまもり in one slim line over the board (and the hands a little smaller for it) */
+body.ui-pastel #scrGame .rg-ombar{margin:0;padding:4px 10px}
+body.ui-pastel #scrGame .rg-ombar .rg-omn{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+body.ui-pastel #scrGame:has(#rgOmBar:not([hidden])) .hand{width:clamp(56px,min(27vw,calc((100dvh - 520px) / 2.6)),140px)}
+@media (max-height:700px){
+  body.ui-pastel #scrGame .play{gap:6px}
+  body.ui-pastel #scrGame .board{padding:8px 8px}
+  body.ui-pastel #scrGame .strip{padding-block:4px}
+  body.ui-pastel #scrGame .actbar .act{min-height:52px}
+}
+/* the smallest phones: a little smaller still (the rest scrolls inside the battle, never the page) */
+@media (max-height:600px){
+  body.ui-pastel #scrGame .hand{width:clamp(54px,min(27vw,calc((100dvh - 452px) / 2.6)),140px)}
+  body.ui-pastel #scrGame:has(#rgOmBar:not([hidden])) .hand{width:54px}
+  body.ui-pastel #scrGame .board{border-width:7px}
+}
+/* ==== /phone shell ==== */
 /* ==== /pastel ==== */
 </style>
 </head>
@@ -3912,6 +4144,16 @@ body.ui-pastel .screen:not(#scrHome):not(#scrGame){padding-top:42px}
   <!-- わりばしの塔（ローグライク）: entrance, map, おまもり, chest, shop, event, the end — a night-time world in the school -->
   <section class="screen narrow" id="scrTower" hidden>
     <div class="shead"><button type="button" class="back" data-home>← もどる</button><h2>わりばしの塔</h2></div>
+    <!-- on a climb: the floor, 冒険pt and the おまもり stay at the top (the tower's own bar: the app's top and tabs step aside) -->
+    <div class="rg-top rg-night" id="rgTop" hidden>
+      <div class="rg-top-r">
+        <button type="button" class="rg-back" data-home aria-label="塔を出る（冒険はそのまま）">‹ もどる</button>
+        <p class="rg-fl"><b id="rgTF">1</b> / 15階</p>
+        <p class="rg-pt">冒険pt <b id="rgTP">0</b></p>
+        <button type="button" class="rg-quit" id="rgQuit">あきらめる</button>
+      </div>
+      <button type="button" class="rg-omrow" id="rgOmRow" aria-label="持っているおまもり"></button>
+    </div>
     <div class="rg-v" id="rgGate">
       <section class="rg-night rg-gate">
         <div class="rg-art"><div id="rgArt"></div><h2 class="rg-title">わりばしの塔</h2></div>
@@ -3925,59 +4167,70 @@ body.ui-pastel .screen:not(#scrHome):not(#scrGame){padding-top:42px}
     <div class="rg-v" id="rgMap" hidden>
       <section class="rg-night rg-mapc">
         <div class="rg-hd"><p class="rg-fl"><b id="rgMF">1</b> / 15階</p><p class="rg-pt">冒険pt <b id="rgMP">0</b></p></div>
-        <button type="button" class="rg-omrow" id="rgOmRow" aria-label="持っているおまもり"></button>
         <div class="rg-graph" id="rgGraph"></div>
-        <p class="rg-q" id="rgQ">次のルートを選択</p>
-        <div class="rg-chips" id="rgChips"></div>
-        <div class="rg-desc" id="rgDesc"></div>
-        <button type="button" class="rg-go" id="rgFightBtn">進む</button>
-        <p class="rg-mid" id="rgMidNote" hidden></p>
+        <div class="rg-dock">
+          <p class="rg-q" id="rgQ">次のルートを選択</p>
+          <div class="rg-chips" id="rgChips"></div>
+          <div class="rg-desc" id="rgDesc"></div>
+          <button type="button" class="rg-go" id="rgFightBtn">進む</button>
+          <p class="rg-mid" id="rgMidNote" hidden></p>
+        </div>
       </section>
-      <button type="button" class="rg-quit" id="rgQuit">冒険をあきらめる</button>
     </div>
     <div class="rg-v" id="rgPick" hidden>
       <section class="rg-night rg-pickc">
         <div class="rg-hd sm"><p class="rg-fl"><b id="rgKF">1</b> / 15階</p><p class="rg-pt">冒険pt <b id="rgKP">0</b></p></div>
-        <p class="rg-clear" id="rgClr">CLEAR!</p>
-        <h3 class="rg-big">新たな力を手に入れよう！</h3>
-        <p class="rg-q">おまもりを1つ選択</p>
-        <div class="rg-cards3" id="rgCards" role="group" aria-label="おまもりの候補"></div>
-        <div class="rg-detail" id="rgDetail"></div>
-        <button type="button" class="rg-go" id="rgPickOk" disabled>おまもりを選ぼう</button>
-        <button type="button" class="rg-link" id="rgReroll">引き直す</button>
-        <p class="rg-own" id="rgPickS"></p>
+        <div class="rg-body">
+          <p class="rg-clear" id="rgClr">CLEAR!</p>
+          <h3 class="rg-big">新たな力を手に入れよう！</h3>
+          <p class="rg-q">おまもりを1つ選択</p>
+          <div class="rg-cards3" id="rgCards" role="group" aria-label="おまもりの候補"></div>
+          <div class="rg-detail" id="rgDetail"></div>
+        </div>
+        <div class="rg-dock">
+          <button type="button" class="rg-go" id="rgPickOk" disabled>おまもりを選ぼう</button>
+          <div class="rg-dock-s"><button type="button" class="rg-link" id="rgReroll">引き直す</button><p class="rg-own" id="rgPickS"></p></div>
+        </div>
       </section>
     </div>
     <div class="rg-v" id="rgChest" hidden>
       <section class="rg-night rg-chestc">
         <div class="rg-hd sm"><p class="rg-fl"><b id="rgCF">1</b> / 15階</p><p class="rg-pt">冒険pt <b id="rgCP">0</b></p></div>
-        <h3 class="rg-big">宝箱を見つけた！</h3>
-        <div id="rgChestBox"></div>
-        <button type="button" class="rg-go" id="rgChestBtn">宝箱を開ける</button>
+        <div class="rg-body">
+          <h3 class="rg-big">宝箱を見つけた！</h3>
+          <div id="rgChestBox"></div>
+        </div>
+        <div class="rg-dock"><button type="button" class="rg-go" id="rgChestBtn">宝箱を開ける</button></div>
       </section>
     </div>
     <div class="rg-v" id="rgShop" hidden>
       <section class="rg-night rg-shopc">
         <div class="rg-hd sm"><p class="rg-fl"><b id="rgSF">1</b> / 15階</p><p class="rg-pt">冒険pt <b id="rgSP">0</b></p></div>
-        <h3 class="rg-big">塔のショップ</h3>
-        <p class="rg-q">冒険ptで、おまもりを買えます</p>
-        <div class="rg-shop" id="rgShopList"></div>
-        <button type="button" class="rg-go" id="rgShopGo">先へ進む</button>
+        <div class="rg-body">
+          <h3 class="rg-big">塔のショップ</h3>
+          <p class="rg-q">冒険ptで、おまもりを買えます</p>
+          <div class="rg-shop" id="rgShopList"></div>
+        </div>
+        <div class="rg-dock"><button type="button" class="rg-go" id="rgShopGo">先へ進む</button></div>
       </section>
     </div>
     <div class="rg-v" id="rgEvent" hidden>
       <section class="rg-night rg-evc">
         <div class="rg-hd sm"><p class="rg-fl"><b id="rgEF">1</b> / 15階</p><p class="rg-pt">冒険pt <b id="rgEP">0</b></p></div>
-        <p class="rg-clear">EVENT</p>
-        <div id="rgEvBox"></div>
-        <button type="button" class="rg-go" id="rgEvGo" hidden>先へ進む</button>
+        <div class="rg-body">
+          <p class="rg-clear">EVENT</p>
+          <div id="rgEvBox"></div>
+        </div>
+        <div class="rg-dock"><button type="button" class="rg-go" id="rgEvGo" hidden>先へ進む</button></div>
       </section>
     </div>
     <div class="rg-v" id="rgEnd" hidden>
       <section class="rg-night rg-endc">
-        <div class="rg-endb" id="rgEndBox"></div>
-        <button type="button" class="rg-go" id="rgAgain">もう一度挑戦する</button>
-        <button type="button" class="rg-link" id="rgDone">入口にもどる</button>
+        <div class="rg-body"><div class="rg-endb" id="rgEndBox"></div></div>
+        <div class="rg-dock">
+          <button type="button" class="rg-go" id="rgAgain">もう一度挑戦する</button>
+          <button type="button" class="rg-link" id="rgDone">入口にもどる</button>
+        </div>
       </section>
     </div>
     <div class="rg-sheet" id="rgSheet" hidden><div class="rg-sh-card rg-night" role="dialog" aria-modal="true" aria-labelledby="rgShT"><h3 id="rgShT"></h3><div class="rg-sh-b" id="rgShB"></div><button type="button" class="rg-go sm" id="rgShX">とじる</button></div></div>
@@ -4368,7 +4621,6 @@ body.ui-pastel .screen:not(#scrHome):not(#scrGame){padding-top:42px}
         <dl class="cl-now" id="clNow"></dl>
       </div>
     </div>
-    <div class="pf-plate" id="homePlateBox"></div>
     <div class="cl-tabs" id="clTabs" role="tablist" aria-label="持ちものの種類">
       <button type="button" role="tab" data-ct="chara">キャラ</button>
       <button type="button" role="tab" data-ct="chalk">チョーク</button>
@@ -4377,6 +4629,8 @@ body.ui-pastel .screen:not(#scrHome):not(#scrGame){padding-top:42px}
       <button type="button" role="tab" data-ct="stamp">スタンプ</button>
       <button type="button" role="tab" data-ct="rec">記録</button>
     </div>
+    <div class="cl-body">
+    <div class="pf-plate" id="homePlateBox" data-ct-panel="plate"></div>
     <div class="cl-rec" data-ct-panel="rec">
     <div class="lvcard" id="lvCard"><span class="lv-n"><small>Lv.</small><span id="lvN">1</span></span><b id="lvNext"></b><div class="ph-xp"><span class="meter"><i id="lvXp"></i></span><span id="lvXpT"></span></div></div>
     <p class="lv-unl" id="lvUnl" hidden></p>
@@ -4419,6 +4673,7 @@ body.ui-pastel .screen:not(#scrHome):not(#scrGame){padding-top:42px}
       <dl class="facts" id="myStats"></dl>
       <p class="note">記録・称号・プレートはオンライン対戦（レート戦とカスタムマッチ）で増えます。CPUの称号はCPU対戦で手に入ります。</p>
     </details>
+    </div>
   </section>
 
   <!-- Menu (☰) -->
@@ -5606,7 +5861,7 @@ const SPLASH_MS = 2600;
 const QUEUE_FRESH = 15000, HEARTBEAT_MS = 5000, RESCAN_MS = 2500, JOIN_WAIT = 12000;
 const ELO_K = 32, BASE_RATE = 1500;
 
-const APP_VERSION = '11/27-3';
+const APP_VERSION = '11/27-4';
 // ----- New version: the page's <head> carries its version (build.py writes it). Now and then, and whenever the app comes
 // back to the front, read the head of the live page; if its version differs, offer a reload. ?debug&vfast checks every few seconds.
 const VER_FAST = (() => { try { const q = new URLSearchParams(location.search); return q.has('debug') && q.has('vfast'); } catch(e) { return false; } })();
@@ -8339,7 +8594,22 @@ function renderTower(){
   const run = rgRun(), rec = rgRec();
   const view = !run ? 'gate' : run.st === 'map' || run.st === 'battle' ? 'map' : run.st;
   ['gate', 'map', 'pick', 'chest', 'shop', 'event', 'end'].forEach(v => { $('#rg' + v[0].toUpperCase() + v.slice(1)).hidden = v !== view; });
+  const vWas = $('#scrTower').dataset.v;
   $('#scrTower').dataset.v = view;
+  if (vWas !== view) for (const b of $$('#scrTower .rg-body, #scrTower .screen')) b.scrollTop = 0;
+  syncRgRun();
+  // on a climb: the tower's own bar on top (floor, 冒険pt, おまもり); giving up only from the map
+  $('#rgTop').hidden = view === 'gate' || view === 'end';
+  if (run && view !== 'gate') {
+    $('#rgTF').textContent = run.f; $('#rgTP').textContent = run.pts;
+    const row = $('#rgOmRow');
+    if (!unchanged(row, JSON.stringify(run.om))) row.innerHTML = `<span class="rg-tiles">${run.om.map(o => omTile(o)).join('') || '<span class="rg-none">まだなし</span>'}</span><span class="rg-omn">おまもり <b>${run.om.length}</b></span>`;
+    const q = $('#rgQuit');
+    q.hidden = view !== 'map';
+    q.textContent = ui.rgQuitArm > Date.now() ? 'もう一度押すと終了' : 'あきらめる';
+    q.classList.toggle('arm', ui.rgQuitArm > Date.now());
+    q.disabled = !!ui.rgBusy;
+  }
   if (view === 'gate') {
     const art = $('#rgArt');
     if (!art.firstChild) art.innerHTML = RG_ART;
@@ -8353,15 +8623,16 @@ function renderTower(){
   const bar = h => { $('#rg' + h + 'F').textContent = run.f; $('#rg' + h + 'P').textContent = run.pts; };
   if (view === 'map') {
     bar('M');
-    const row = $('#rgOmRow');
-    if (!unchanged(row, JSON.stringify(run.om))) row.innerHTML = `<span class="rg-tiles">${run.om.map(o => omTile(o)).join('') || '<span class="rg-none">まだなし</span>'}</span><span class="rg-omn">おまもり <b>${run.om.length}</b></span>`;
     const g = $('#rgGraph'), key = JSON.stringify([run.id, run.f, run.st, run.path, ui.rgNode]);
+    let goHere = ui.rgScrollHere ? 'auto' : '';
     if (!unchanged(g, key)) {
-      const first = !g.firstChild || g.dataset.run !== run.id + ':' + run.f;
+      const was = g.dataset.run, first = !g.firstChild || was !== run.id + ':' + run.f;
       g.dataset.run = run.id + ':' + run.f;
       g.innerHTML = rgGraphHTML(run);
-      if (first) requestAnimationFrame(() => { const cur = g.querySelector('.rg-nd.opt, .rg-nd.here'); if (cur) g.scrollTop = cur.offsetTop - g.clientHeight * .62; });
+      // a new floor of the same climb glides up to it; a new climb (or the first look) jumps there
+      if (first) goHere = was && was.split(':')[0] === run.id && !reduceMotion.matches ? 'smooth' : 'auto';
     }
+    if (goHere) { ui.rgScrollHere = false; requestAnimationFrame(() => rgScrollHere(g, goHere)); }
     const mid = run.st === 'battle', next = mid ? [] : rgNext(run);
     if (ui.rgNode !== null && ui.rgNode !== undefined && !next.includes(ui.rgNode)) ui.rgNode = null;
     if (!mid && next.length === 1 && (ui.rgNode === null || ui.rgNode === undefined)) ui.rgNode = next[0];
@@ -8382,8 +8653,6 @@ function renderTower(){
     go.textContent = mid ? (snap ? '対戦を再開する' : '対戦をはじめからやり直す') : !has ? 'ルートを選んでね' : RG_KIND[k].battle ? `${RG_KIND[k].name}にいどむ！` : k === 'chest' ? '宝箱を開けに行く' : k === 'shop' ? 'ショップに入る' : 'イベントへ進む';
     go.disabled = !!ui.rgBusy || (!mid && !has);
     $('#rgMidNote').hidden = !mid || snap; $('#rgMidNote').textContent = 'この端末には途中の盤面がないので、この階の対戦をはじめからやり直します';
-    $('#rgQuit').textContent = ui.rgQuitArm > Date.now() ? 'もう一度押すと冒険を終える' : '冒険をあきらめる';
-    $('#rgQuit').disabled = !!ui.rgBusy;
     return;
   }
   if (view === 'pick') {
@@ -8461,6 +8730,20 @@ function renderTower(){
   }
   $('#rgEnd').classList.toggle('clear', !!r.cl);
   $('#rgAgain').disabled = !!ui.rgBusy; $('#rgDone').disabled = !!ui.rgBusy;
+}
+// the map: bring where I stand and where I can go next into view (a little under the middle: the way goes up)
+function rgScrollHere(g, behavior){
+  const ns = [...g.querySelectorAll('.rg-nd.here, .rg-nd.opt, .rg-nd.sel')];
+  if (!ns.length || !g.clientHeight) return;
+  const g0 = g.getBoundingClientRect().top - g.scrollTop, ys = ns.map(n => { const r = n.getBoundingClientRect(); return r.top + r.height / 2 - g0; });
+  const top = Math.min(...ys), bot = Math.max(...ys);
+  const y = Math.max(0, Math.min(g.scrollHeight - g.clientHeight, (top + bot) / 2 - g.clientHeight * .55));
+  try { g.scrollTo({top: y, behavior}); } catch(e) { g.scrollTop = y; }
+}
+// a climb on screen: the standard look hides the app's top and tab bar and gives the tower the whole phone
+function syncRgRun(){
+  const run = ui.screen === 'tower' ? rgRun() : null;
+  document.body.classList.toggle('rg-run', !!run);
 }
 function rgChestSVG(open){
   return `<svg viewBox="0 0 120 100" aria-hidden="true">${open ? '<g class="rg-rays" fill="#ffe08a" opacity=".55"><path d="M60 46 30 0h12zM60 46 78 0h12zM60 46 0 22v10zM60 46l60-24v10z"/></g>' : ''}
@@ -8642,15 +8925,15 @@ function stageToggle(n){
   const was = !ui.stageShut && ui.stageSel === n, top0 = at();
   if (was) ui.stageShut = true; else { ui.stageSel = n; ui.stageShut = false; }
   renderChapter();
-  const dy = at() - top0;
-  if (dy) window.scrollBy(0, dy);
+  const dy = at() - top0, host = scrollHost();
+  if (dy) host.scrollBy(0, dy);
   if (was) return;
   requestAnimationFrame(() => {
     const d = $('#stDetail'), tab = $('.tabbar'), bar = $('.topbar');
     if (!d || d.hidden) return;
     const floor = innerHeight - (tab ? tab.getBoundingClientRect().height : 0) - 8, over = d.getBoundingClientRect().bottom - floor;
     const room = at() - (bar ? bar.getBoundingClientRect().bottom : 0) - 8;
-    if (over > 0 && room > 0) window.scrollBy({top: Math.min(over, room), behavior: reduceMotion.matches ? 'auto' : 'smooth'});
+    if (over > 0 && room > 0) host.scrollBy({top: Math.min(over, room), behavior: reduceMotion.matches ? 'auto' : 'smooth'});
   });
 }
 const ICO_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
@@ -9494,6 +9777,8 @@ async function claimGuideDone(){
 
 // ===================== News =====================
 const NEWS = [
+  {id: 'n38', date: '2026-11-27', tag: 'アップデート', title: 'スマホで遊びやすい画面になりました',
+    body: 'スマホのゲームアプリのように、どの画面も1画面に収まるようにしました。\n・上のバーを1段にまとめて、メニューボタンもその中に入れました\n・ページ全体はスクロールしません。もどるボタンとタイトルは上に残り、中身だけが動きます\n・ショップは商品、フレンドはフレンド一覧、イベントは一覧だけがスクロールします\n・わりばしの塔の冒険中は塔だけの画面になり、階・冒険pt・おまもりが上に、行き先と決定ボタンが下に出ます。マップは開いたときと階が進んだときに、いまいる場所まで自動で動きます\n・対戦では、盤面とボタンが画面に収まるように手の大きさを合わせます\n（「黒板」の見た目は、これまでどおりです）'},
   {id: 'n37', date: '2026-11-27', tag: 'アップデート', title: 'わりばしの塔が「15階の冒険」になりました',
     body: 'わりばしの塔を、毎回ちがう冒険が楽しめる形に作り直しました。\n・1回の冒険は15階。分かれ道のマップで、進む場所を自分で選びます（通常戦・強敵戦・宝箱・ショップ・イベント）。5・10・15階はボス。15階のボスを倒したら制覇\n・戦いに勝つと「おまもり」を3つの中から1つもらえます。おまもりは、その冒険のあいだだけ効く能力です（二刀流・天才のひらめき・不死鳥の羽・双子の絆・反撃の鏡・分身の術・非常ベル・予備のチョーク・優等生のノート・時間割・最後の切り札）\n・冒険ptは、ショップでおまもりを買ったり、候補を引き直したりするのに使えます\n・負けたら冒険はそこで終わり。何回でも挑戦できます\n・はじめに編成（キャラと左右のチョーク）を選んで出発。冒険のあいだは変わりません\n・相手は場所ごとに、性格・強さ・チョークの組み合わせ・おまもりが変わります。上の階ほど手強くなり、ルールが変わる階もあります\n・いつやめても大丈夫。対戦の途中でも、次はその続きから\n・はじめて5階のボスを倒すと称号「塔の挑戦者」、10階のボスで「天空のチョーク」、制覇で称号「天空の覇者」（もう持っている人はそのまま）\n・能力バトルで、キャラのスキルを使うと斜めのカットインが入るようになりました\n・前の塔の記録は「冒険記録」に残っています。階のランキングは終わりました'},
   {id: 'n36', date: '2026-11-27', tag: 'アップデート', title: '新しいチョーク能力が8つ増えました',
@@ -12797,6 +13082,8 @@ const TAB_OF = {ab: 'home', menu: 'home', rules: 'home', tower: 'events', boss: 
 TAB_OF.mission = 'home'; TAB_OF.cpu = 'home'; TAB_OF.custom = 'home';
 function showChrome(s){
   const tabs = TABBED.includes(s);
+  document.body.dataset.scr = s;
+  if (s !== 'tower') document.body.classList.remove('rg-run');
   $('#tabbar').hidden = !tabs;
   document.body.classList.toggle('tabs', tabs);
   let cur = s === 'shop' && ui.shopTab === 'gacha' ? 'gacha' : (TAB_OF[s] || s);
@@ -12823,6 +13110,9 @@ function setScreen(s, back){
     showChrome(s);
     if (s !== 'game') hideResult();
     try { window.scrollTo(0, 0); } catch(e) {}
+    // the standard look scrolls inside the screen, not the page: a screen opens at its top
+    const se = $(SCREENS[s]); if (se) se.scrollTop = 0;
+    if (s === 'tower') ui.rgScrollHere = true;
   }
   render();
   requestAnimationFrame(fitPanes); setTimeout(fitPanes, 300); setTimeout(fitPanes, 1200);
@@ -13036,6 +13326,10 @@ window.addEventListener('resize', () => requestAnimationFrame(fitPanes));
 try { document.fonts.ready.then(() => fitPanes()); } catch(e) {}
 // the standard look: once the page scrolls, the top gets a paper band so things don't slide under the face and money
 window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', (window.scrollY || 0) > 4), {passive: true});
+// …and in the phone shell (the screen scrolls inside, under its fixed title row) the title row gets the band
+document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('screen')) t.classList.toggle('scr-up', t.scrollTop > 4); }, {passive: true, capture: true});
+// what scrolls: the screen itself in the standard look's phone shell, the page in the blackboard look
+const scrollHost = () => { const se = document.body.classList.contains('ui-pastel') && $(SCREENS[ui.screen]); return se && se.scrollHeight > se.clientHeight ? se : window; };
 function renderHome(){
   requestAnimationFrame(fitHome);
   renderBossCard();
