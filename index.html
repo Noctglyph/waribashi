@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="waribashi-version" content="11/28-4">
+<meta name="waribashi-version" content="11/28-5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="指の本数を足して、相手の両手を消したら勝ち。教室の手遊び「わりばし」をスマホで。">
 <meta property="og:title" content="わりばし対戦">
@@ -4388,6 +4388,77 @@ body.les-mode .les-talk{display:grid;grid-template-columns:auto minmax(0,1fr);al
   .les-finger svg,.les-finger .lf-r,.les-ring::before,.lt-face.hop,.lt-face.shake,.les-talk.more .lt-next,.lc-rays,.lc-star{animation:none}
   .les-spot,.les-ring,.les-finger,.les-fill{transition:none}
 }
+/* ----- the result: never taller than the screen. Its middle scrolls (a fade says there is more); the title and the
+   buttons stay in sight. The rows a little tighter so most of it fits without scrolling. ----- */
+body .result{padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow:hidden}
+body .result .res-in{display:flex;flex-direction:column;gap:10px;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+body .result .res-in > *{flex:none}
+body .result .res-in > .res-rows{flex:0 1 auto;min-height:64px;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:2px 6px 4px}
+body .result .res-rows.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+body .result .res-row.up{flex-wrap:wrap;gap:4px 8px;padding:8px 12px;font-size:17px;line-height:1.35}
+body .result .res-row.up .stk{transform:scale(.85);margin:-4px 0}
+body .result .res-more{display:none;margin:-6px 0 0;font-size:11.5px;font-weight:700;opacity:.7}
+body .result .res-rows.more + .res-more{display:block}
+@media (max-height:760px){
+  body .result .res-in{padding-top:16px;padding-bottom:14px}
+  body .result .res-t{font-size:clamp(40px,12vw,58px)}
+  body .result .res-stars{font-size:34px}
+  body .result .res-row{padding-block:7px}
+}
+@media (max-height:620px){
+  body .result .res-t{font-size:clamp(34px,10vw,46px)}
+  body .result .res-stars{font-size:28px}
+  body .result .res-conds{font-size:12.5px}
+}
+body .result .res-btns .btn{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){body .result .res-btns .btn:not(#resAgain){font-size:13.5px;padding-inline:8px}}
+/* a stage's result: the three ★ with their conditions in a word, then what it gave as a row of picture tiles */
+body .result .res-stars.rs3{display:flex;justify-content:center;align-items:start;gap:clamp(4px,2.5vw,14px);font-size:inherit;color:inherit}
+.rs-st{display:grid;justify-items:center;gap:2px;width:clamp(76px,24vw,100px);min-width:0}
+.rs-st > i{font-style:normal;font-size:42px;line-height:1;color:var(--chalk-faint)}
+.rs-st.on > i{color:var(--coin);text-shadow:0 0 14px rgba(242,207,91,.8);animation:starIn .45s cubic-bezier(.2,.9,.3,1.6) both}
+.rs-st > small{font-size:11.5px;font-weight:800;line-height:1.25;text-align:center;white-space:nowrap;opacity:.5}
+.rs-st.on > small{opacity:.95}
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.rs-gets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;padding-top:6px}
+.rs-get{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;flex:1 1 52px;max-width:64px;min-width:0;height:68px;padding:6px 2px 5px;border-radius:14px;border:1.5px solid color-mix(in srgb,currentColor 16%,transparent);
+  background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit;cursor:pointer;animation:rise .4s ease both}
+.rs-get:nth-child(2){animation-delay:.1s}.rs-get:nth-child(3){animation-delay:.2s}.rs-get:nth-child(4){animation-delay:.3s}.rs-get:nth-child(5){animation-delay:.4s}.rs-get:nth-child(n+6){animation-delay:.5s}
+.rs-get.new{border-color:var(--coin);background:rgba(242,207,91,.16)}
+.rs-get.new::after{content:"NEW";position:absolute;top:-7px;right:-6px;padding:0 5px;border-radius:999px;background:#e8473b;color:#fff;font-size:9px;font-weight:900;letter-spacing:.06em;line-height:1.55;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.rs-ic{display:grid;place-items:center;width:34px;height:34px}
+.rs-ic .cav{width:34px;height:34px}
+.rs-ic > svg,.rs-ic .rs-memo-ic svg{width:34px;height:34px;display:block}
+.rs-get small{font-size:11px;font-weight:800;line-height:1.2;white-space:nowrap}
+.rs-stamp{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--sc) 22%,transparent);box-shadow:inset 0 0 0 2px var(--sc);color:var(--sc)}
+.rs-stamp svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.rs-coin{display:block;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c4 0 18%,#f3cf5a 46%,#b8861d 100%);box-shadow:inset 0 0 0 2px #9c7012}
+.rs-jwl{display:block;width:30px;height:26px;background:linear-gradient(135deg,#fff3fc,#ff9adf 40%,#8fd8ff 75%,#c9a2ff);clip-path:polygon(22% 0,78% 0,100% 34%,50% 100%,0 34%)}
+.rs-n{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.rs-n.coin::before{display:none}
+.rs-n.jw{color:#e66bbf}
+body:not(.ui-pastel) .rs-n.jw{color:#ffb8ea}
+.rs-note{margin:0;font-size:12.5px;font-weight:700;opacity:.85;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-memo{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+.rs-memo b{flex:none;font-size:12px}
+.rs-memo span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rs-q{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:color-mix(in srgb,currentColor 14%,transparent);font-size:12px;font-weight:900}
+.rs-comp{color:var(--coin);opacity:1}
+body .result .res-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
+body .result .res-btns:has(#resRetry:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+body .result .res-btns:has(#resRetry:not([hidden])) .btn:not(#resAgain){padding-inline:4px;font-size:14px;letter-spacing:0}
+#resRetry .rb-i{width:16px;height:16px;margin-right:3px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media (max-height:620px){.rs-st > i{font-size:34px}.rs-get{height:62px}.rs-ic,.rs-ic .cav,.rs-ic > svg{width:30px;height:30px}}
+@media (max-width:360px){#resRetry .rb-i{display:none}}
+@media (max-width:340px){body .result .res-btns:has(#resRetry:not([hidden])) .rb-x{display:none}}
+/* ----- the story's window: its own colours in each look (the standard look's dark ink never lands on a dark box) ----- */
+.story .st-box{--chalk:#f7f3e8;--chalk-soft:rgba(247,243,232,.86)}
+body.ui-pastel .story .st-box{--chalk:#3a2818;--chalk-soft:#5c4630;background:#fffdf6;border:2.5px solid #e6d6ba;box-shadow:0 3px 0 rgba(58,40,24,.22),0 16px 32px -14px rgba(40,20,5,.55)}
+body.ui-pastel .story .st-box .st-text{font-weight:700}
+body.ui-pastel .story .st-box.narr .st-text{color:#6a5440}
+body.ui-pastel .story .st-box.me .st-text{color:#8a5200}
+body.ui-pastel .story .st-next{color:#d08a10}
+.story .st-text{word-break:auto-phrase}
 /* ==== /stage2 ==== */
 /* ==== /pastel ==== */
 </style>
@@ -5704,9 +5775,11 @@ body.les-mode .les-talk{display:grid;grid-template-columns:auto minmax(0,1fr);al
     <p class="res-t" id="resT"></p>
     <p class="res-s" id="resS"></p>
     <div class="res-rows" id="resRows"></div>
+    <p class="res-more" aria-hidden="true">▼ スクロールで続きが見られます</p>
     <div class="res-btns">
       <button type="button" class="btn primary big" id="resAgain">もう一回</button>
-      <button type="button" class="btn" id="resClose">盤面を見る</button>
+      <button type="button" class="btn" id="resRetry" hidden><svg class="rb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4.2h4.2"/></svg>もう一回</button>
+      <button type="button" class="btn" id="resClose" aria-label="盤面を見る">盤面<span class="rb-x">を見る</span></button>
       <button type="button" class="btn" id="resHome">ホームへ</button>
     </div>
   </div>
@@ -6093,9 +6166,10 @@ function showResult(){
   t.classList.toggle('long', [...title].length > 5);   // 「15階クリア！」「塔を制覇！」… a smaller size, so the line does not break
   [...title].forEach((ch, i) => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.animationDelay = (i * 0.09) + 's'; t.append(sp); });
   const by = o.by, why = o.reason === 'resign' && by !== undefined ? `${nm[by]}が投了` : o.reason === 'time' && by !== undefined ? `${nm[by]}の時間切れ` : o.type === 'draw' ? `同じ局面が${G.repLim || 3}回出ました` : `${G.ply}手で決着`;
-  $('#resS').textContent = ui.stage && ui.stage.rg ? `わりばしの塔 ${ui.stage.n}階・${rgKindName(ui.stage.kind)}「${ui.stage.ch.who}」・あなたの手数 ${ui.stage.moves}` : ui.stage ? `${ui.stage.num || ui.stage.id}「${ui.stage.ch.name}」・あなたの手数 ${ui.stage.moves}` : ui.puzzle ? `詰めわりばし #${ui.puzzle.num}（${ui.puzzle.d}手詰め）・${ui.puzzle.attempt}回目` : ui.boss ? `${ui.boss.base.name}の手を${ui.boss.hands}本消した・${G.ply}手` : cpu && trialOn() ? `おためし（報酬・記録なし）・${why}` : cpu && o.type === 'win' ? `CPU（${LEVEL_NAME[settings.level]}）・${why}` : kind === 'lose' && G.n > 2 ? `${nm[o.winner]}の勝ち・${why}` : why;
+  $('#resS').textContent = ui.stage && ui.stage.rg ? `わりばしの塔 ${ui.stage.n}階・${rgKindName(ui.stage.kind)}「${ui.stage.ch.who}」・あなたの手数 ${ui.stage.moves}` : ui.stage ? `${ui.stage.num || ui.stage.id}「${ui.stage.ch.name}」・${ui.stage.moves}手` : ui.puzzle ? `詰めわりばし #${ui.puzzle.num}（${ui.puzzle.d}手詰め）・${ui.puzzle.attempt}回目` : ui.boss ? `${ui.boss.base.name}の手を${ui.boss.hands}本消した・${G.ply}手` : cpu && trialOn() ? `おためし（報酬・記録なし）・${why}` : cpu && o.type === 'win' ? `CPU（${LEVEL_NAME[settings.level]}）・${why}` : kind === 'lose' && G.n > 2 ? `${nm[o.winner]}の勝ち・${why}` : why;
   ui.resShown = {rate: false, coins: false};
   $('#resRows').innerHTML = '';
+  $('#resRetry').hidden = true;
   el.hidden = false;
   updateResult();
   clearTimeout(ui.resTimer);
@@ -6110,7 +6184,14 @@ function showResult(){
     }
   } else if (kind === 'lose') sfx('lose');
 }
+// the result's middle runs past the screen: a fade at its foot until it is scrolled to the end
+function resFit(){
+  const r = $('#resRows');
+  if (!r || $('#result').hidden) return;
+  r.classList.toggle('more', r.scrollHeight - r.clientHeight - r.scrollTop > 6);
+}
 function updateResult(){
+  requestAnimationFrame(resFit); setTimeout(resFit, 700); setTimeout(resFit, 1400);   // (its tiles rise in: measured again once they are up)
   const rows = $('#resRows'), again = $('#again'), ra = $('#resAgain');
   ra.textContent = again.textContent; ra.disabled = again.disabled; ra.hidden = again.hidden;
   if (ui.stage && ui.stage.rg) {
@@ -6135,42 +6216,49 @@ function updateResult(){
   }
   if (ui.stage) {
     const sg = ui.stage, r = sg.result || {}, key = JSON.stringify([r.won, r.stars, r.reward]);
+    $('#resRetry').hidden = !r.won;
     if (ui.resShown.stage !== key) {
       ui.resShown.stage = key;
       rows.innerHTML = '';
+      // the three ★, each with its condition in a word or two under it (the whole condition for screen readers and on a hover)
       const stars = document.createElement('div');
-      stars.className = 'res-stars';
-      stars.innerHTML = [0, 1, 2].map(i => `<i class="${i < (r.stars || 0) ? 'on' : ''}" style="animation-delay:${.25 + i * .25}s">★</i>`).join('');
+      stars.className = 'res-stars rs3';
+      const short = ['勝つ', ...sg.stars.map(condShort)], full = ['勝つ', ...sg.stars.map(condText)];
+      stars.innerHTML = [0, 1, 2].map(i => `<span class="rs-st${i < (r.stars || 0) ? ' on' : ''}" title="${esc(full[i] || '')}"><i style="animation-delay:${.25 + i * .25}s" aria-hidden="true">★</i><small aria-hidden="true">${esc(short[i] || '')}</small><span class="sr">${i < (r.stars || 0) ? '★' : '☆'}${esc(full[i] || '')}</span></span>`).join('');
       rows.append(stars);
-      const conds = document.createElement('ul'); conds.className = 'res-conds';
-      ['勝つ', ...sg.stars.map(condText)].forEach((t, i) => { const li = document.createElement('li'); li.className = i < (r.stars || 0) ? 'on' : ''; li.textContent = t; conds.append(li); });
-      rows.append(conds);
-      const rw = r.reward;
+      // what it gave: one row of tiles, a picture each (a tap says what it is)
+      const rw = r.reward, tiles = document.createElement('div');
+      tiles.className = 'rs-gets';
+      const tile = (ic, cap, says, cls) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'rs-get' + (cls ? ' ' + cls : ''); b.title = says;
+        b.innerHTML = `<span class="rs-ic" aria-hidden="true">${ic}</span><small aria-hidden="true">${cap}</small><span class="sr">${esc(says)}</span>`;
+        b.addEventListener('click', () => { sfx('tap'); toast(says); });
+        tiles.append(b); return b;
+      };
+      const stampIc = sp => `<span class="rs-stamp" style="--sc:${sp.c}"><svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="15"/>${STAMP_FACES[sp.face] || ''}</svg></span>`;
       if (rw && !rw.none) {
-        const row = document.createElement('div'); row.className = 'res-row';
-        row.innerHTML = '<span>報酬</span><span><span class="coin"></span> <span class="jwl"></span></span>';
-        row.querySelector('.coin').textContent = `+${rw.coins}`; row.querySelector('.jwl').textContent = `+${rw.jewels}`;
-        if (!rw.coins) row.querySelector('.coin').remove();
-        rows.append(row);
-        if (rw.coins && !ui.resShown.stageFly) { ui.resShown.stageFly = true; setTimeout(() => { if (!$('#result').hidden) flyCoins(row.querySelector('.coin'), rw.coins); }, 400); }
-        if (rw.stamp) { const st = document.createElement('div'); st.className = 'res-row up'; st.innerHTML = stampHTML(STAMPS.find(x => x.id === rw.stamp)); st.prepend('スタンプゲット！ '); rows.append(st); }
-        for (const it of rw.items || []) {
-          const sp = it.kind === 'stamp' && STAMPS.find(x => x.id === it.id), st = document.createElement('div'); st.className = 'res-row up';
-          if (sp) { st.innerHTML = stampHTML(sp); st.prepend('スタンプゲット！ '); }
-          else { const x = (it.kind === 'chalk' ? CHALKS : it.kind === 'board' ? BOARDS : it.kind === 'plate' ? PLATES : TITLES).find(y => y.id === it.id); if (!x) continue; st.textContent = `${({chalk: 'チョーク', board: '黒板', plate: 'プレート', title: '称号'})[it.kind] || ''}「${x.name}」ゲット！`; }
-          rows.append(st);
+        if (rw.coins) {
+          const t = tile('<i class="rs-coin"></i>', `<b class="coin rs-n">+${rw.coins}</b>`, `報酬：コイン +${rw.coins}`);
+          if (!ui.resShown.stageFly) { ui.resShown.stageFly = true; setTimeout(() => { if (!$('#result').hidden) flyCoins(t.querySelector('.coin'), rw.coins); }, 400); }
         }
-        if (rw.join) { const e = STAGE_CH.find(x => x.id === rw.join), d = document.createElement('div'); d.className = 'res-row up'; d.textContent = `${e ? e.who : ''}が仲間になった！`; rows.append(d); }
-        if (rw.memo) { const m = sg.st2 && sg.st2.memo, d = document.createElement('div'); d.className = 'res-row up'; d.textContent = `思い出ゲット！「${m ? m.name : ''}」`; rows.append(d); }
+        if (rw.jewels) tile('<i class="rs-jwl"></i>', `<b class="rs-n jw">+${rw.jewels}</b>`, `${rw.coins ? '' : '報酬：'}ジュエル +${rw.jewels}`);
+        const stp = [].concat(rw.stamp ? [rw.stamp] : [], (rw.items || []).filter(it => it.kind === 'stamp').map(it => it.id));
+        for (const id of stp) { const sp = STAMPS.find(x => x.id === id); if (sp) tile(stampIc(sp), 'スタンプ', `スタンプゲット！「${sp.text}」`, 'new'); }
+        for (const it of (rw.items || []).filter(it => it.kind !== 'stamp')) {
+          const x = (it.kind === 'chalk' ? CHALKS : it.kind === 'board' ? BOARDS : it.kind === 'plate' ? PLATES : TITLES).find(y => y.id === it.id); if (!x) continue;
+          const kn = ({chalk: 'チョーク', board: '黒板', plate: 'プレート', title: '称号'})[it.kind] || '';
+          tile(it.kind === 'chalk' ? chalkFig(x.color ? x : null, 1) : ICO_GIFT, kn, `${kn}「${x.name}」ゲット！`, 'new');
+        }
+        if (rw.join) { const e = STAGE_CH.find(x => x.id === rw.join); if (e) tile(avatarHTML(e), '仲間', `${e.who}が仲間になった！`, 'new'); }
+        if (rw.memo) { const m = sg.st2 && sg.st2.memo, e = sg.st2 ? stEnemy(sg.st2) : null; tile(`<span class="rs-memo-ic" style="--cc:${e ? e.c : 'var(--you)'}">${ICO_MEMO}</span>`, '思い出', `思い出ゲット！「${m ? m.name : ''}」`, 'new'); }
+      }
+      if (tiles.childElementCount) rows.append(tiles);
+      if (rw && !rw.none) {
         if (sg.st2) st2MemoRows(rows, sg, rw);
         const ek = sg.st2 ? ((sg.st2.chapter.stories || []).find(x => x.at === sg.id && x.when === 'after') || {}).k || '' : `${sg.c}e`;
         if (rw.first && (sg.st2 || sg.boss) && STORY[ek] && !storySeen(ek) && !ui.storyQueued) { ui.storyQueued = true; setTimeout(() => { ui.storyQueued = false; if (!$('#result').hidden && $('#story').hidden) playStory(ek); }, 2200); }
-      } else if (r.won && rw && rw.none) { const n = document.createElement('div'); n.className = 'res-row'; n.textContent = 'この★はもう持っています'; rows.append(n); if (sg.st2) st2MemoRows(rows, sg, null); }
-      if (r.won) {
-        const re = document.createElement('button'); re.type = 'button'; re.className = 'btn sm'; re.textContent = 'もう一回（★をねらう）';
-        re.addEventListener('click', () => { hideResult(); newStageGame(); });
-        rows.append(re);
-      }
+      } else if (r.won && rw && rw.none) { const n = document.createElement('p'); n.className = 'rs-note'; n.textContent = 'この★はもう持っています'; rows.append(n); if (sg.st2) st2MemoRows(rows, sg, null); }
       if (r.stars && !reduceMotion.matches) setTimeout(() => { if (!$('#result').hidden) { const [x, y] = centerOf(stars); dust(x, y, ['#f2cf5b', '#fff6c4'], 12 + r.stars * 10, 110, 'star'); } }, 600);
     }
     clearTimeout(ui.resTimer);
@@ -6379,7 +6467,7 @@ const SPLASH_MS = 2600;
 const QUEUE_FRESH = 15000, HEARTBEAT_MS = 5000, RESCAN_MS = 2500, JOIN_WAIT = 12000;
 const ELO_K = 32, BASE_RATE = 1500;
 
-const APP_VERSION = '11/28-4';
+const APP_VERSION = '11/28-5';
 // ----- New version: the page's <head> carries its version (build.py writes it). Now and then, and whenever the app comes
 // back to the front, read the head of the live page; if its version differs, offer a reload. ?debug&vfast checks every few seconds.
 const VER_FAST = (() => { try { const q = new URLSearchParams(location.search); return q.has('debug') && q.has('vfast'); } catch(e) { return false; } })();
@@ -9339,6 +9427,8 @@ function makePlan(st){
 }
 const handiNote = '相手の指が多いけど、正しく指せば必ず勝てる局面です';
 const condText = c => c.t === 'nolose' ? '手を1本も消されずに勝つ' : c.best ? `最短（${c.n}手）で勝つ` : `${c.n}手以内に勝つ`;
+const condShort = c => c.t === 'nolose' ? 'ノーダメージ' : c.best ? `最短${c.n}手` : `${c.n}手以内`;
+const ICO_GIFT = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="16" width="26" height="18" rx="2" fill="#ff9ec4" stroke="#7a3a50" stroke-width="2"/><rect x="5" y="11" width="30" height="7" rx="2" fill="#ffc2dc" stroke="#7a3a50" stroke-width="2"/><path d="M20 11v23" stroke="#ffd84d" stroke-width="4"/><path d="M20 11q-8-9-11-3t11 3q8-9 11-3t-11 3" fill="#ffd84d" stroke="#7a5a00" stroke-width="1.6"/></svg>';
 const stageStars = prof => (((prof || net.profile || {}).stage || {}).s) || {};
 const starCount = prof => Math.max(Object.values(stageStars(prof)).reduce((a, v) => a + (+v || 0), 0), statsOf(prof || net.profile).stageStars);
 function stageOpen(c, n, s){
@@ -9536,14 +9626,14 @@ const ST_CHAPTERS = [
           done: 'まとめると、大きな数が作れるんだ。まいった！'},
         reward: {coins: 60, jewels: 30},
         memo: {id: 'mm_1_2', name: '落書きだらけのノート', art: null, ep: 'ばらばらくんのノート。ページごとに字の大きさがバラバラだけど、最後のページにだけ「まとめ」と大きく書いてある。', cond: {t: 'merge', n: 1}}},
-      {id: 'gk_2_1', place: '2年1組', x: 1910, y: 0, theme: '先を読む', enemy: 'bancho', level: 'weak', type: 'atk', ab: 'off', start: [[2, 4], [1, 2]],
+      {id: 'gk_2_1', place: '2年1組', x: 1910, y: 0, theme: '先を読む', enemy: 'bancho', level: 'weak', type: 'atk', ab: 'off', start: [[2, 4], [1, 1]],
         learn: '消せる手があっても、すぐ消すのが正解とはかぎらない。相手の次の番を読もう',
         stars: [{t: 'moves', n: 16}, {t: 'nolose'}],
         les: {name: '先を読もう', badge: '先読み',
-          intro: [{t: 'オレは番長。ここを通りたきゃ、オレに勝ちな。', f: 'cool'}, {t: 'おまえの4本なら、オレの1本を消せるよな？', at: 'opp'}, {t: 'だが消したら最後、オレの反撃で終わりだぜ。', f: 'cool'}],
+          intro: [{t: 'オレは番長。ここを通りたきゃ、オレに勝ちな。', f: 'cool'}, {t: 'おまえの4本なら、オレの1本を消せるよな？', at: 'opp'}, {t: 'だが消したら、残りの1本でおまえの4本を消し返すぜ。1+4で5だ。', f: 'cool', at: 'me1'}],
           steps: [
-          {me: {kind: 'split', hands: [3, 3]}, say: 'ここは「分身」で、3本と3本に分けてみな。', ok: 'いい判断だ。すぐ消すのが正解とはかぎらねえ。'}],
-          done: '相手の次の番まで考えな。いくぜ！'},
+          {me: {kind: 'split', hands: [3, 3]}, say: 'ここは「分身」で、3本と3本に分けてみな。', ok: 'いい判断だ。3+1は4。これでどの手も消されねえ。'}],
+          done: '消せる手があっても、すぐ消すとはかぎらねえ。次の番まで読みな！'},
         reward: {coins: 80, jewels: 30},
         memo: {id: 'mm_2_1', name: '番長の学ラン', art: null, ep: '番長がいつも肩にかけている学ラン。内ポケットに「1手先じゃねえ、3手先を見ろ」と書いてある。', cond: {t: 'nolose'}}},
       // ---------- 中盤: the abilities ----------
@@ -9600,7 +9690,7 @@ const ST_CHAPTERS = [
           done: 'スキルのあともあなたの番です。どんどん使ってください。ピピッ。'},
         reward: {coins: 120, jewels: 30, items: [{kind: 'stamp', id: 'st_zero1'}]}, join: 'robo',
         memo: {id: 'mm_lib', name: 'ハンコだらけの貸し出しカード', art: null, ep: '図書室の貸し出しカード。ハンコが3つたまるたびに、ロボ先生が「ピピッ、充電完了」と言う。', cond: {t: 'skill', n: 3}}},
-      {id: 'gk_nurse', place: '保健室', x: 5010, y: 0, theme: '相手を知る', enemy: 'girigiri', level: 'normal', type: 'comeback', ab: 'full', nk: 0, my: {c: 'waribo', k: ['fire', 'cream']}, start: [[1, 1], [1, 1]],
+      {id: 'gk_nurse', place: '保健室', x: 5010, y: 0, theme: '相手を知る', enemy: 'girigiri', level: 'weak', type: 'comeback', ab: 'full', nk: 0, my: {c: 'waribo', k: ['fire', 'cream']}, start: [[1, 1], [1, 1]],
         learn: '上の「能力」ボタンで、相手のスキルとチョークが見られる。ふっかつしてくる相手に注意',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
         les: {name: '相手の能力を見よう', badge: '能力チェック',
@@ -9610,7 +9700,7 @@ const ST_CHAPTERS = [
           done: 'わたしのスキルは「ふっかつ」。消えた手を1回だけもどせるの。'},
         reward: {coins: 120, jewels: 30, items: [{kind: 'stamp', id: 'st_girigiri'}]}, join: 'girigiri',
         memo: {id: 'mm_nurse', name: 'ばんそうこう', art: null, ep: 'ぎりぎりさんがいつもひざに貼っているばんそうこう。「ころんでも、何度でも起き上がるのがわたし」。', cond: {t: 'revived'}}},
-      {id: 'gk_home', place: '家庭科室', x: 5470, y: 0, theme: '組み合わせ', enemy: 'iincho', level: 'normal', type: 'def', ab: 'full', nk: 0, my: {c: 'waribo', k: ['auto', 'kizuna']}, g: [3, 0], start: [[2, 2], [1, 1]],
+      {id: 'gk_home', place: '家庭科室', x: 5470, y: 0, theme: '組み合わせ', enemy: 'iincho', level: 'weak', type: 'def', ab: 'full', nk: 0, my: {c: 'waribo', k: ['auto', 'kizuna']}, g: [3, 0], start: [[2, 2], [1, 1]],
         learn: 'スキルとチョークは組み合わせられる。「連携」は、スキルを使った直後のタッチで1本多く足す',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
         les: {name: '組み合わせ技', badge: '連携',
@@ -9622,23 +9712,23 @@ const ST_CHAPTERS = [
         reward: {coins: 120, jewels: 30},
         memo: {id: 'mm_home', name: '手作りクッキー', art: null, ep: '家庭科の実習で委員長が焼いたクッキー。形はバラバラだけど、味はばっちり。', cond: {t: 'fx', a: 'renkei', ko: 1, n: 2}}},
       // ---------- 終盤: real battles, my own loadout ----------
-      {id: 'gk_lunch', place: '給食室', x: 5930, y: 0, theme: '自分の編成', enemy: 'pipo', level: 'normal', type: 'skill', ab: 'full', nk: 1,
+      {id: 'gk_lunch', place: '給食室', x: 5930, y: 0, theme: '自分の編成', enemy: 'pipo', level: 'weak', type: 'skill', ab: 'full', nk: 1,
         learn: 'ここからは自分の編成で戦う。地図の「編成」でキャラとチョークを選ぼう',
         stars: [{t: 'moves', n: 16}, {t: 'nolose'}],
         les: {hi: 'ここからは、自分のキャラとチョークで勝負ピポ！ 地図の「編成」で入れかえられるピポ。いただきますピポ！'},
         reward: {coins: 120, jewels: 30},
         memo: {id: 'mm_lunch', name: '特製あげパン', art: null, ep: '給食室の特製あげパン。月に一度の早い者勝ちで、ピポ星人はいつも3つ食べている。', cond: {t: 'nolose'}}},
-      {id: 'gk_gym', place: '体育館', x: 6920, y: 0, theme: '実戦', enemy: 'bancho', level: 'normal', type: 'atk', ab: 'full', nk: 1,
+      {id: 'gk_gym', place: '体育館', x: 6920, y: 0, theme: '実戦', enemy: 'bancho', level: 'weak', type: 'atk', ab: 'full', nk: 1,
         learn: '実戦！ 番長は攻めが得意。消されないように守りながら、すきをねらおう',
         stars: [{t: 'moves', n: 18}, {t: 'nolose'}],
         reward: {coins: 120, jewels: 30, items: [{kind: 'stamp', id: 'st_hande'}]}, join: 'bancho',
         memo: {id: 'mm_gym', name: 'すり切れたボール', art: null, ep: '体育館のすみに転がっていたボール。番長が毎朝ひとりで練習している証拠。', cond: {t: 'moves', n: 14}}},
-      {id: 'gk_head', place: '校長室', x: 7830, y: 0, theme: '実戦', enemy: 'katabutsu', level: 'strong', type: 'brain', ab: 'full', nk: 1,
+      {id: 'gk_head', place: '校長室', x: 7830, y: 0, theme: '実戦', enemy: 'katabutsu', level: 'normal', type: 'brain', ab: 'full', nk: 1,
         learn: '実戦！ スキル、チョーク、分身と合成。ここまで覚えたことを全部使おう',
         stars: [{t: 'moves', n: 18}, {t: 'nolose'}],
         reward: {coins: 120, jewels: 30},
         memo: {id: 'mm_head', name: '歴代校長の肖像', art: null, ep: '校長室にずらりと並ぶ肖像画。よく見ると、全員わりばしのポーズで写っている。', cond: {t: 'nolose'}}},
-      {id: 'gk_roof', place: '屋上', x: 9000, y: -820, theme: 'ボス戦', enemy: 'king', level: 'strong', type: 'skill', ab: 'full', nk: 2, boss: true, om: [[], ['kagami', 'fushicho']],
+      {id: 'gk_roof', place: '屋上', x: 9000, y: -820, theme: 'ボス戦', enemy: 'king', level: 'normal', type: 'skill', ab: 'full', nk: 2, boss: true, om: [[], ['kagami', 'fushicho']],
         learn: '学園の頂点、黒板の王。最初のタッチをはね返す「王のマント」と、一度だけよみがえる「不死身の王冠」を持つ',
         stars: [{t: 'moves', n: 22}, {t: 'nolose'}],
         reward: {coins: 200, jewels: 80, items: [{kind: 'stamp', id: 'st_saikyo'}]}, join: 'king',
@@ -10834,8 +10924,9 @@ function renderSt2Info(st){
 // the result of a won place: the 思い出 still to get (what it asks), or the chapter's all collected
 function st2MemoRows(rows, sg, rw){
   const st = sg.st2, C = st.chapter, d = st2Data(), m = st.memo, got = !!(rw && rw.memo);
-  if (m && !d.mem[m.id] && !got) { const r = document.createElement('div'); r.className = 'res-row'; r.innerHTML = '<span>思い出</span><span class="res-memo"></span>'; r.querySelector('.res-memo').textContent = memoText(m); rows.append(r); }
-  if (got && C.comp && !d.comp[C.id] && C.stages.every(x => !x.memo || d.mem[x.memo.id])) { const r = document.createElement('div'); r.className = 'res-row up'; r.textContent = '思い出コンプリート！ 思い出コレクションでごほうびを受け取ろう'; rows.append(r); }
+  // one line each: the 思い出 still to get here (what it asks), or the chapter's all collected
+  if (m && !d.mem[m.id] && !got) { const r = document.createElement('p'); r.className = 'rs-note rs-memo'; r.innerHTML = `<span class="rs-q" aria-hidden="true">？</span><b>思い出</b><span></span>`; r.lastChild.textContent = memoText(m); rows.append(r); }
+  if (got && C.comp && !d.comp[C.id] && C.stages.every(x => !x.memo || d.mem[x.memo.id])) { const r = document.createElement('p'); r.className = 'rs-note rs-comp'; r.textContent = '思い出コンプリート！ コレクションでごほうびを受け取ろう'; rows.append(r); }
 }
 // A 思い出's picture: its own (art) or a drawn snapshot in the rival's colour; a shadow until it is earned.
 const ICO_MEMO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="28" rx="3" fill="#fffdf6" stroke="#5a4a32" stroke-width="2"/><rect x="9" y="10" width="22" height="16" rx="1.5" fill="var(--cc)"/><path d="M12 26l6-7 4 4 3-3 6 6z" fill="#fff" opacity=".75"/><circle cx="26" cy="14" r="2.4" fill="#fff6c4"/></svg>';
@@ -11636,6 +11727,8 @@ async function claimGuideDone(){
 
 // ===================== News =====================
 const NEWS = [
+  {id: 'n43', date: '2026-11-28', tag: 'アップデート', title: 'ステージの結果画面を見やすくしました',
+    body: '・ステージの結果画面をコンパクトにしました。★の条件は★の下にひとことで、報酬・スタンプ・仲間・思い出はアイコンで並びます（タップすると名前が出ます）。小さいスマホでも「次のステージへ」が画面に収まります\n・わりばし学園（第1章）の相手を、全体的に少しやさしくしました\n・1-4「2年1組」の最初の形を変えて、★3がちゃんとねらえるようにしました'},
   {id: 'n42', date: '2026-11-28', tag: 'アップデート', title: 'レッスンが、先生と一緒に学べる画面になりました',
     body: 'わりばし学園のレッスン（各場所にはじめて挑戦するとき）を、専用の画面にしました。\n・下に先生のキャラと会話ウィンドウ、上にレッスン名と進み具合のバーが出ます。手も大きく表示されます\n・やることは1回に1つだけ。タップする場所が黄色く光って、白い指が教えてくれます（ほかの場所は少し暗くなります）\n・正しく操作すると「せいかい！」。最後まで進むと「レッスンクリア！」で、いつもの対戦画面にもどって勝負します\n・まだ習っていないボタンは、習うまでかくれています\n・「スキップ」は2回押すと、レッスンを飛ばして自由に戦えます'},
   {id: 'n41', date: '2026-11-28', tag: 'アップデート', title: 'ステージのマップが、学校を歩く冒険になりました',
@@ -16262,7 +16355,7 @@ function renderGame(){
   rb.textContent = ui.resignArm > now ? 'もう一度押すと投了' : '投了';
   const midGame = netPlaying() && !G.over && alive(G, 0);
   xb.textContent = !net.on ? (ui.practice ? 'さがす画面へ' : ui.stage && ui.stage.rg ? (G && !G.over ? '中断して塔へ' : '塔へ') : ui.stage ? 'ステージ選択へ' : 'ホームへ') : ui.exitArm > now ? 'もう一度押すと投了して退出' : '退出';
-  $('#resHome').textContent = xb.textContent;
+  $('#resHome').textContent = ui.stage && ui.stage.st2 ? 'マップへ' : xb.textContent;
   xb.classList.toggle('danger', midGame && ui.exitArm > now);
 
   $('#anaPanel').hidden = net.on || !!ui.boss || !!ui.puzzle || !!ui.stage || abOn(G);
@@ -17854,6 +17947,9 @@ $('#again').addEventListener('click', () => {
 $('#splash').addEventListener('click', hideSplash);
 $('#resClose').addEventListener('click', hideResult);
 $('#resAgain').addEventListener('click', () => { hideResult(); $('#again').click(); });
+$('#resRows').addEventListener('scroll', resFit, {passive: true});
+$('#resRetry').addEventListener('click', () => { if (!ui.stage) return; hideResult(); newStageGame(); });
+window.addEventListener('resize', () => requestAnimationFrame(resFit));
 $('#resHome').addEventListener('click', () => { hideResult(); $('#exitBtn').click(); });
 $('#result').addEventListener('click', e => { if (e.target === $('#result')) hideResult(); });
 sound.on = lsGet('waribashi-sound') !== 'off';
