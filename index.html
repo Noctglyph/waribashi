@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="waribashi-version" content="11/28-3">
+<meta name="waribashi-version" content="11/28-4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="指の本数を足して、相手の両手を消したら勝ち。教室の手遊び「わりばし」をスマホで。">
 <meta property="og:title" content="わりばし対戦">
@@ -4093,6 +4093,7 @@ body #scrStage.st2[hidden]{display:none}
 .st2-tags span{flex:none}
 .st2-tags span{padding:1px 8px;border-radius:999px;background:#f3ecdf;color:#6a5038;font-size:11px}
 .st2-tags .st2-theme{background:var(--ink);color:#fff}
+.st2-tags .st2-theme.les{background:#f2a51a;color:#3a2200}
 .st2-learn{margin:0;font-size:12.5px;line-height:1.5;height:3em;color:#4a3828;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .st2-cond{margin:0;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st2-cond b{margin-right:4px;color:var(--gold)}
@@ -4216,6 +4217,176 @@ body.ui-pastel.les-on #scrGame .hand{width:clamp(54px,min(27vw,calc((100dvh - 54
   .lesbub .lb-face .cav{width:36px;height:36px}
   .lesbub .lb-t{font-size:12px;line-height:1.45;padding:6px 9px}
   .lesbub .lb-x{min-height:30px;padding:3px 8px}
+}
+/* ==================== レッスン: the lesson's own screen (first try at a lesson place only; same in both looks) ====================
+   The bar on top (the lesson, how far, skip), the board in the middle (big hands, only what to tap in the middle), the teacher
+   at the bottom. The one thing to tap is framed in yellow, the rest dimmed, a white finger taps it. Nothing scrolls. */
+.les-top,.les-talk{display:none}
+body.les-mode .topbar,body.les-mode .tabbar{display:none!important}
+body.les-mode #scrGame.screen:not([hidden]){position:fixed;inset:0;z-index:29;display:block;width:auto;max-width:none;margin:0;overflow:hidden;overscroll-behavior:none;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(10px,env(safe-area-inset-left,0px))}
+body.les-mode #scrGame .game{display:block;height:100%;max-width:520px;margin:0 auto}
+body.les-mode #scrGame .side-col,body.les-mode #scrGame .gbar,body.les-mode #scrGame .rg-ombar,body.les-mode #scrGame .stamppal,body.les-mode #scrGame .boardnote{display:none!important}
+body.les-mode #scrGame .play{height:100%;min-height:0;display:flex;flex-direction:column;gap:8px}
+body.les-mode #scrGame .play > *{flex:none}
+body.les-mode #scrGame .play > .board-wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+body.les-mode #scrGame .board{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-around;gap:0;padding:8px 8px}
+body.les-mode #scrGame .tray{flex:none}
+body.les-mode #scrGame .strip{flex:none;min-height:56px;padding:6px 4px;gap:4px;align-content:center}
+body.les-mode #scrGame .strip .turn:empty,body.les-mode #scrGame .strip .msg:empty{display:none}
+body.les-mode #scrGame .hand{width:var(--les-hw,112px);padding:4px 2px;transition:width .3s ease,transform .18s ease}
+body.les-mode #scrGame .hand .count{font-size:clamp(22px,calc(var(--les-hw,112px) * .24),40px);line-height:1.1}
+body.les-mode #scrGame .actbar:not(:has(> .act:not([hidden]))){display:none}
+/* a choice panel in a lesson: only the choice it teaches (the board keeps its room) */
+body.les-mode #scrGame #splits:has(.chip.tut-hl) .chip:not(.tut-hl){display:none}
+body.les-mode #scrGame .actbar .act{min-height:54px}
+body.les-leave #scrGame .play{animation:lesLeave .45s ease both}
+@keyframes lesLeave{from{opacity:0;transform:scale(.985)}}
+/* ----- the bar on top ----- */
+body.les-mode .les-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 8px;position:relative;z-index:50;padding:7px 10px 9px 7px;border-radius:18px;
+  background:#fffdf6;color:#3a2818;box-shadow:0 3px 0 rgba(58,40,24,.28),0 10px 20px -12px rgba(0,0,0,.6);font-family:var(--font-body);font-weight:700;line-height:1.25}
+.les-back{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#f2eadb;color:#6a5238;cursor:pointer}
+.les-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.les-ttl{display:grid;min-width:0}
+.les-no{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#d0860c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.les-nm{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.les-r{display:flex;align-items:center;gap:6px}
+.les-skip,.les-info{min-height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #e2d6c0;background:#fff;color:#7a6650;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
+.les-skip.arm{border-color:#e8574a;background:#fff0ec;color:#c8382c}
+.les-info{display:inline-flex;align-items:center;gap:4px;padding:0 10px}
+.les-info svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.les-info.tut-hl{border-color:#ffc400;background:#fff6d0;color:#7a4a00}
+.les-bar{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding-left:3px}
+.les-track{position:relative;height:10px;border-radius:999px;background:#ece3d1;box-shadow:inset 0 1px 2px rgba(58,40,24,.2);overflow:hidden}
+.les-fill{position:absolute;inset:0 auto 0 0;width:calc(var(--p,0) * 100%);border-radius:inherit;background:linear-gradient(180deg,#ffe066,#ffb41f);box-shadow:inset 0 -2px 0 rgba(176,104,0,.3);transition:width .8s cubic-bezier(.3,1.35,.5,1)}
+.les-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 66%) no-repeat;background-size:200% 100%;background-position:150% 0;opacity:0}
+.les-bar.pop .les-fill::after{animation:lesShine .9s .15s ease-out}
+@keyframes lesShine{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-60% 0}}
+.les-ticks i{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;border-radius:1px;background:rgba(255,255,255,.85)}
+.les-cnt{min-width:2.4em;font-size:12px;font-weight:800;color:#8a7558;text-align:right;font-variant-numeric:tabular-nums}
+.les-bar.pop .les-cnt{animation:lesCnt .5s cubic-bezier(.2,1.6,.4,1)}
+.les-bar.full .les-cnt{color:#d0860c}
+@keyframes lesCnt{40%{transform:scale(1.45);color:#e8930c}}
+/* ----- the teacher at the bottom ----- */
+body.les-mode .les-talk{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:8px;position:relative;z-index:50;padding-top:10px;cursor:pointer;font-family:var(--font-body);-webkit-user-select:none;user-select:none}
+.les-talk.wait{visibility:hidden}
+.lt-face{position:relative;width:var(--ltf,74px);height:var(--ltf,74px);border-radius:18px;overflow:hidden;background-color:#2f4f45;background-image:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--cc) 30%,transparent),transparent 70%),var(--noise);
+  border:3px solid #fffdf6;box-shadow:0 3px 0 rgba(58,40,24,.28),0 0 0 1.5px color-mix(in srgb,var(--cc) 70%,#7a5a3a)}
+.lt-face .chara{position:absolute;inset:4% 0 0;width:100%;height:100%;overflow:visible}
+.lt-face .cav{width:100%;height:100%;border-radius:0;background:none;box-shadow:none}
+.lt-face .cav svg{width:84%;height:84%}
+.lt-face .lt-img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.lt-face.hop{animation:ltHop .6s cubic-bezier(.3,1.6,.5,1)}
+.lt-face.shake{animation:ltShake .45s ease}
+@keyframes ltHop{30%{transform:translateY(-12px) scale(1.06)}55%{transform:translateY(0) scale(.97,1.03)}}
+@keyframes ltShake{25%{transform:translateX(-4px) rotate(-3deg)}50%{transform:translateX(4px) rotate(3deg)}75%{transform:translateX(-2px)}}
+.lt-box{position:relative;display:flex;align-items:center;min-width:0;min-height:calc(var(--ltf,74px) + 6px);padding:14px 16px 12px;border-radius:18px;background:#fffdf6;color:#3a2818;box-shadow:0 3px 0 rgba(58,40,24,.28),0 10px 20px -12px rgba(0,0,0,.6)}
+.lt-box::before{content:"";position:absolute;left:-8px;bottom:18px;border:8px solid transparent;border-left:0;border-right-color:#fffdf6}
+.lt-name{position:absolute;top:-11px;left:14px;padding:1px 12px 2px;border-radius:999px;background:var(--cc,#f3d774);color:#2a1d10;font-size:12px;font-weight:900;letter-spacing:.06em;line-height:1.5;box-shadow:0 2px 0 rgba(58,40,24,.25)}
+.lt-t{margin:0;width:100%;min-height:3.1em;font-size:clamp(14px,3.9vw,16px);line-height:1.55;font-weight:800;overflow-wrap:anywhere;word-break:auto-phrase}
+.lt-next{position:absolute;right:12px;bottom:7px;width:0;height:0;border:7px solid transparent;border-bottom:0;border-top:9px solid #e8930c;opacity:0;transition:opacity .2s}
+.les-talk.more .lt-next{opacity:1;animation:ltNext .9s ease-in-out infinite}
+.les-talk.more.typing .lt-next{opacity:0;animation:none}
+@keyframes ltNext{50%{transform:translateY(4px)}}
+.les-talk[data-kind="ok"] .lt-box,.les-talk[data-kind="clear"] .lt-box{box-shadow:0 3px 0 rgba(58,40,24,.28),0 0 0 3px #ffd84d,0 0 22px rgba(255,214,70,.6)}
+/* ----- what to tap, in the middle of the board ----- */
+#scrGame .msg.les-do{position:relative;z-index:42;display:inline-flex;align-items:center;gap:7px;max-width:100%;margin:0 auto;padding:5px 15px 6px 10px;border-radius:999px;background:rgba(20,24,20,.55);border:2px solid #ffd84d;color:#ffe27a;
+  font-family:var(--font-body);font-size:clamp(15px,4.4vw,19px);font-weight:800;line-height:1.3;box-shadow:0 0 14px rgba(255,214,70,.35);animation:ldIn .35s cubic-bezier(.2,.9,.3,1.3)}
+#scrGame .msg.les-do span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scrGame .msg.les-do svg{flex:none;width:21px;height:21px;fill:#fff;stroke:#2a2420;stroke-width:1.3;stroke-linejoin:round}
+@keyframes ldIn{from{opacity:0;transform:translateY(6px) scale(.9)}}
+/* ----- the frame (the rest dimmed) and the finger ----- */
+.les-spot{position:fixed;z-index:40;left:50%;top:45%;width:0;height:0;border-radius:22px;pointer-events:none;box-shadow:0 0 0 200vmax rgba(8,12,10,.46);opacity:0;visibility:hidden;
+  transition:left .38s cubic-bezier(.3,.95,.3,1),top .38s cubic-bezier(.3,.95,.3,1),width .38s cubic-bezier(.3,.95,.3,1),height .38s cubic-bezier(.3,.95,.3,1),border-radius .38s,opacity .25s,visibility 0s .25s}
+.les-spot.on{opacity:1;visibility:visible;transition:left .38s cubic-bezier(.3,.95,.3,1),top .38s cubic-bezier(.3,.95,.3,1),width .38s cubic-bezier(.3,.95,.3,1),height .38s cubic-bezier(.3,.95,.3,1),border-radius .38s,opacity .25s,visibility 0s}
+/* the yellow frame: its own layer over everything (a button in the lesson's bar too), the dim under the bars */
+.les-ring{position:fixed;z-index:56;left:50%;top:45%;width:0;height:0;border-radius:22px;pointer-events:none;opacity:0;visibility:hidden;
+  transition:left .38s cubic-bezier(.3,.95,.3,1),top .38s cubic-bezier(.3,.95,.3,1),width .38s cubic-bezier(.3,.95,.3,1),height .38s cubic-bezier(.3,.95,.3,1),border-radius .38s,opacity .25s,visibility 0s .25s}
+.les-ring.on{opacity:1;visibility:visible;transition:left .38s cubic-bezier(.3,.95,.3,1),top .38s cubic-bezier(.3,.95,.3,1),width .38s cubic-bezier(.3,.95,.3,1),height .38s cubic-bezier(.3,.95,.3,1),border-radius .38s,opacity .25s,visibility 0s}
+.les-ring::before{content:"";position:absolute;inset:-4px;border-radius:inherit;border:3.5px solid #ffd84d;box-shadow:0 0 16px 4px rgba(255,214,70,.7),inset 0 0 12px rgba(255,214,70,.45);animation:lsGlow 1.15s ease-in-out infinite}
+.les-ring.nudge::before{animation:lsNudge .45s ease}
+.les-spot.soft::before{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2.5px dashed rgba(255,253,246,.85)}
+@keyframes lsGlow{50%{box-shadow:0 0 26px 9px rgba(255,214,70,.95),inset 0 0 18px rgba(255,214,70,.6)}}
+@keyframes lsNudge{20%{transform:scale(1.08)}45%{transform:scale(.97)}70%{transform:scale(1.04)}}
+.les-finger{position:fixed;left:0;top:0;z-index:58;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .2s,transform .42s cubic-bezier(.3,.95,.3,1)}
+.les-finger.on{opacity:1}
+.les-finger svg{position:absolute;left:-25px;top:-1px;width:56px;height:74px;overflow:visible;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45));transform-origin:25px 1px;animation:lfTap 1.2s ease-in-out infinite}
+.les-finger.down svg{rotate:180deg}
+.les-finger .lf-g{fill:#fff;stroke:#2a2420;stroke-width:3;stroke-linejoin:round}
+.les-finger .lf-l{fill:none;stroke:#2a2420;stroke-width:2.4;stroke-linecap:round}
+.les-finger .lf-r{position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 8px rgba(255,255,255,.8);opacity:0;animation:lfRip 1.2s ease-out infinite}
+@keyframes lfTap{0%,100%{transform:translate(14px,18px) rotate(-14deg)}38%{transform:translate(0,0) rotate(-14deg)}46%{transform:translate(0,2px) rotate(-14deg) scale(.9)}58%{transform:translate(0,0) rotate(-14deg)}}
+@keyframes lfRip{0%,40%{transform:scale(.3);opacity:0}46%{opacity:1}100%{transform:scale(1.7);opacity:0}}
+.les-tap{position:fixed;inset:0;z-index:45;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.les-tap[hidden]{display:none}
+/* ----- せいかい！ ----- */
+.les-ok{position:fixed;z-index:62;left:var(--x,50%);top:var(--y,45%);width:0;height:0;pointer-events:none}
+.les-ok > *{position:absolute;left:0;top:0;translate:-50% -50%}
+.les-ok[hidden]{display:none}
+.les-ok b{font-family:var(--font-game);font-weight:400;font-size:clamp(42px,13vw,64px);line-height:1;color:#ffe04d;white-space:nowrap;letter-spacing:.02em;
+  text-shadow:0 5px 0 #a85600,3px 3px 0 #7a3a00,-3px 3px 0 #7a3a00,3px -3px 0 #7a3a00,-3px -3px 0 #7a3a00,0 3px 0 #7a3a00,0 -3px 0 #7a3a00,3px 0 0 #7a3a00,-3px 0 0 #7a3a00,0 0 30px rgba(255,200,60,.9)}
+.les-ok .lo-rays{position:absolute;width:320px;height:320px;border-radius:50%;background:repeating-conic-gradient(rgba(255,236,140,.55) 0 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%)}
+.les-ok.go b{animation:loPop 1.3s cubic-bezier(.2,1.3,.4,1) both}
+.les-ok.go .lo-rays{animation:loRays 1.3s ease-out both}
+@keyframes loPop{0%{transform:scale(.2) rotate(-10deg);opacity:0}16%{transform:scale(1.2) rotate(3deg);opacity:1}28%{transform:scale(1) rotate(0)}78%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(1.04) translateY(-22px)}}
+@keyframes loRays{0%{transform:scale(.2) rotate(0);opacity:0}20%{opacity:1}100%{transform:scale(1.15) rotate(40deg);opacity:0}}
+/* ----- レッスンクリア！ ----- */
+.les-clear{position:fixed;inset:0;z-index:48;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 90px) 16px calc(env(safe-area-inset-bottom,0px) + 128px);
+  background:radial-gradient(ellipse at 50% 40%,rgba(60,42,8,.62),rgba(8,8,6,.86) 72%);overflow:hidden}
+.les-clear[hidden]{display:none}
+.les-clear.go{animation:lcIn .3s ease both}
+@keyframes lcIn{from{opacity:0}}
+.lc-in{position:relative;display:grid;justify-items:center;gap:10px;text-align:center;font-family:var(--font-body)}
+.lc-rays{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,214,80,.2) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 66%);mask:radial-gradient(circle,#000 10%,transparent 66%);animation:lcSpin 16s linear infinite}
+@keyframes lcSpin{to{transform:rotate(360deg)}}
+.lc-rib{padding:4px 26px 5px;background:#e8473b;color:#fff;font-size:12.5px;font-weight:900;letter-spacing:.2em;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);box-shadow:0 2px 0 #a52a20;animation:lcDrop .4s .1s cubic-bezier(.2,1.4,.4,1) both}
+.lc-t{margin:0;font-family:var(--font-game);font-weight:400;font-size:clamp(30px,9.6vw,44px);line-height:1.1;color:#fff4c6;white-space:nowrap;
+  text-shadow:0 4px 0 #a85600,2px 2px 0 #7a3a00,-2px 2px 0 #7a3a00,2px -2px 0 #7a3a00,-2px -2px 0 #7a3a00,0 0 24px rgba(255,200,60,.8)}
+.lc-t span{display:inline-block;animation:lcChar .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes lcChar{from{opacity:0;transform:translateY(-26px) scale(.6)}}
+.lc-medal{position:relative;display:grid;place-items:center;width:clamp(104px,32vw,132px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#fff8d0 0 10%,#ffd84d 44%,#e09a12 100%);box-shadow:0 0 0 5px #fffdf6,0 0 0 8px #e3a21c,0 9px 0 8px rgba(0,0,0,.22),0 0 46px rgba(255,214,80,.75);animation:lcMedal .7s .5s cubic-bezier(.2,1.5,.4,1) both}
+.lc-medal b{max-width:86%;font-family:var(--font-game);font-weight:400;font-size:var(--mf,clamp(18px,5.6vw,24px));white-space:nowrap;line-height:1.15;color:#6a3a00;text-shadow:0 1px 0 rgba(255,255,255,.6);word-break:keep-all;overflow-wrap:anywhere}
+.lc-star{position:absolute;top:-16px;left:50%;width:34px;height:34px;margin-left:-17px;background:#fff6c4;-webkit-mask:var(--m-star) center/contain no-repeat;mask:var(--m-star) center/contain no-repeat;filter:drop-shadow(0 0 6px #ffd84d);animation:lcTw 1.4s ease-in-out infinite}
+@keyframes lcMedal{from{opacity:0;transform:scale(.2) rotate(-30deg)}}
+@keyframes lcDrop{from{opacity:0;transform:translateY(-14px)}}
+@keyframes lcTw{50%{transform:scale(.7) rotate(20deg)}}
+.lc-sub{margin:4px 0 0;color:#fff;font-size:16px;font-weight:800;animation:lcDrop .4s .9s ease both}
+.lc-go{min-width:210px;min-height:56px;margin-top:6px;padding:0 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe066,#f4a41a);color:#4a2a00;font:900 19px/1 var(--font-body);letter-spacing:.04em;cursor:pointer;
+  box-shadow:0 5px 0 #b06a00,0 12px 22px -8px rgba(0,0,0,.6);animation:lcDrop .4s 1.1s ease both}
+.lc-go:active{transform:translateY(3px);box-shadow:0 2px 0 #b06a00}
+/* the stage's title card for a lesson */
+.splash.les .splash-in{position:relative}
+.splash.les .splash-in::before{content:"LESSON";position:absolute;top:-22px;left:50%;transform:translateX(-50%);padding:3px 16px;border-radius:999px;background:#ffd84d;color:#4a2a00;font:900 12px/1.4 var(--font-body);letter-spacing:.2em;box-shadow:0 2px 0 #b06a00}
+/* short phones: everything a little tighter */
+@media (max-height:700px){
+  body.les-mode #scrGame .play{gap:6px}
+  body.les-mode .les-top{padding:5px 8px 7px 6px;gap:4px 8px}
+  .les-back{width:30px;height:30px}
+  .les-nm{font-size:14.5px}
+  .les-talk{--ltf:62px}
+  body.les-mode .les-talk{padding-top:9px}
+  .lt-box{padding:12px 13px 10px}
+  .lt-t{font-size:14px;line-height:1.5}
+  body.les-mode #scrGame .strip{min-height:48px;padding:4px}
+  body.les-mode #scrGame .actbar{padding:5px}
+  body.les-mode #scrGame .actbar .act{min-height:46px}
+  body.les-mode #scrGame .seat .name{display:none}
+  .les-clear{padding-top:calc(env(safe-area-inset-top,0px) + 70px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 104px)}
+  .lc-in{gap:7px}
+}
+@media (max-height:600px){
+  .les-no{display:none}
+  .les-talk{--ltf:54px}
+  .lt-t{font-size:13.5px;min-height:2.9em}
+  .lc-medal{width:96px}
+  .lc-go{min-height:50px}
+}
+@media (prefers-reduced-motion:reduce){
+  .les-finger svg,.les-finger .lf-r,.les-ring::before,.lt-face.hop,.lt-face.shake,.les-talk.more .lt-next,.lc-rays,.lc-star{animation:none}
+  .les-spot,.les-ring,.les-finger,.les-fill{transition:none}
 }
 /* ==== /stage2 ==== */
 /* ==== /pastel ==== */
@@ -5417,6 +5588,12 @@ body.ui-pastel.les-on #scrGame .hand{width:clamp(54px,min(27vw,calc((100dvh - 54
   <section class="screen" id="scrGame" hidden>
     <div class="game">
       <div class="play">
+        <div class="les-top" id="lesTop">
+          <button type="button" class="les-back" id="lesBack" aria-label="ステージ選択へもどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="les-ttl"><small class="les-no" id="lesNo"></small><b class="les-nm" id="lesName"></b></div>
+          <div class="les-r"><button type="button" class="les-info" id="lesInfo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><span>能力</span></button><button type="button" class="les-skip" id="lesSkip">スキップ</button></div>
+          <div class="les-bar" id="lesBar"><span class="les-track"><i class="les-fill" id="lesFill"></i><span class="les-ticks" id="lesTicks"></span></span><b class="les-cnt" id="lesCnt"></b></div>
+        </div>
         <div class="gbar">
           <button type="button" class="gb-back" id="exitBtn">ホームへ</button>
           <p class="gb-mode" id="gbMode"></p>
@@ -5455,6 +5632,11 @@ body.ui-pastel.les-on #scrGame .hand{width:clamp(54px,min(27vw,calc((100dvh - 54
             </div>
           </section>
           <div class="tray" aria-hidden="true"></div>
+          <div class="les-spot" id="lesSpot" aria-hidden="true"></div><div class="les-ring" id="lesRing" aria-hidden="true"></div>
+          <div class="les-finger" id="lesFinger" aria-hidden="true"><svg viewBox="0 0 64 84" aria-hidden="true"><path class="lf-g" d="M22 8.5a7 7 0 0 1 14 0V35l3.2-1a7 7 0 0 1 8.6 4.8l.3 1 2.4-.5a7 7 0 0 1 8.2 5.4l.4 2a6.6 6.6 0 0 1 4.6 6.2v8.6c0 10-6.4 18.6-15.6 21.4H26.6L11.4 61.6A7 7 0 0 1 12 52a7 7 0 0 1 9.6.6l.4.4z"/><path class="lf-l" d="M36 37v11M47.5 40v9M58.4 47v7"/></svg><i class="lf-r"></i></div>
+          <button type="button" class="les-tap" id="lesTap" hidden aria-label="つぎへ"></button>
+          <div class="les-ok" id="lesOk" hidden aria-hidden="true"><i class="lo-rays"></i><b>せいかい！</b></div>
+          <div class="les-clear" id="lesClear" hidden role="dialog" aria-label="レッスンクリア"><div class="lc-in"><i class="lc-rays" aria-hidden="true"></i><span class="lc-rib">LESSON CLEAR</span><p class="lc-t" id="lesClrT"></p><span class="lc-medal"><i class="lc-star" aria-hidden="true"></i><b id="lesClrBadge"></b></span><p class="lc-sub" id="lesClrSub"></p><button type="button" class="lc-go" id="lesGo">勝負スタート！</button></div></div>
         </div>
         <div class="actbar controls">
           <button type="button" class="act" id="shapeBtn" aria-expanded="false"><svg class="act-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7M12 14 6.5 5.5M12 14l5.5-8.5"/><circle cx="6" cy="4.2" r="1.7"/><circle cx="18" cy="4.2" r="1.7"/></svg><span class="act-t">分身・合成</span></button>
@@ -5462,6 +5644,7 @@ body.ui-pastel.les-on #scrGame .hand{width:clamp(54px,min(27vw,calc((100dvh - 54
           <button type="button" class="act stampbtn" id="stampBtn" aria-expanded="false" aria-controls="stampPal" aria-label="スタンプ" title="スタンプ"><svg class="act-i" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6h24a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H18l-8 7v-7H8a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z"/><circle cx="15" cy="16" r="1.8" fill="currentColor"/><circle cx="25" cy="16" r="1.8" fill="currentColor"/><path d="M14 21q6 5 12 0"/></svg><span class="act-t">スタンプ</span></button>
         </div>
         <div class="stamppal" id="stampPal" hidden></div>
+        <div class="les-talk" id="lesTalk" role="status" aria-live="polite"><span class="lt-face" aria-hidden="true"></span><div class="lt-box"><b class="lt-name"></b><p class="lt-t"></p><i class="lt-next" aria-hidden="true"></i></div></div>
       </div>
       <div class="side-col">
         <section class="panel" id="roomPanel" hidden>
@@ -5880,6 +6063,7 @@ function maybeResult(){
   if (ui.resultFor !== gid) {
     ui.resultFor = gid;
     setTimeout(() => {
+      if (lesBlocks()) { ui.resultFor = null; return; }   // a lesson's clear first (it renders again when put away)
       if (ui.screen === 'game' && G && G.over && gameId() === gid) showResult();
       else {
         dbg(`result skipped: screen ${ui.screen}, over ${!!(G && G.over)}, game ${gid} → ${G ? gameId() : '-'}`);
@@ -6167,6 +6351,8 @@ function sfx(name){
     else if (name === 'erase') { noise(ctx, t, .32, .3, 700); noise(ctx, t + .05, .25, .18, 1400); }
     else if (name === 'cut') { noise(ctx, t, .22, .28, 2600); tone(ctx, t, 420, .2, 'sine', .07, 1300); }
     else if (name === 'vs') { noise(ctx, t, .35, .45, 700); tone(ctx, t, 140, .45, 'triangle', .2, 60); tone(ctx, t + .02, 880, .25, 'square', .03, 440); }
+    else if (name === 'ok') { [1047, 1319, 1568].forEach((f, i) => tone(ctx, t + i * .07, f, .2, 'triangle', .11)); tone(ctx, t + .21, 2093, .42, 'sine', .08); noise(ctx, t + .2, .25, .08, 7000); }
+    else if (name === 'lesclear') { [523, 659, 784].forEach((f, i) => tone(ctx, t + i * .11, f, .2, 'triangle', .13)); [1047, 1319, 1568].forEach(f => tone(ctx, t + .36, f, .9, 'triangle', .07)); [2093, 2637, 3136].forEach((f, i) => tone(ctx, t + .5 + i * .08, f, .3, 'sine', .04)); }
     else if (name === 'slash') { noise(ctx, t, .12, .45, 4200); noise(ctx, t + .09, .14, .4, 3600); tone(ctx, t + .05, 300, .3, 'sawtooth', .05, 80); }
   } catch(e) {}
 }
@@ -6193,7 +6379,7 @@ const SPLASH_MS = 2600;
 const QUEUE_FRESH = 15000, HEARTBEAT_MS = 5000, RESCAN_MS = 2500, JOIN_WAIT = 12000;
 const ELO_K = 32, BASE_RATE = 1500;
 
-const APP_VERSION = '11/28-3';
+const APP_VERSION = '11/28-4';
 // ----- New version: the page's <head> carries its version (build.py writes it). Now and then, and whenever the app comes
 // back to the front, read the head of the live page; if its version differs, offer a reload. ?debug&vfast checks every few seconds.
 const VER_FAST = (() => { try { const q = new URLSearchParams(location.search); return q.has('debug') && q.has('vfast'); } catch(e) { return false; } })();
@@ -7210,7 +7396,7 @@ function handleRoomStamps(room){
 const CPU_LINES = {start: ['st_yoro'], kill: ['st_doya', 'st_nice'], hurt: ['st_shimatta', 'st_yaru'], win: ['st_doya', 'st_gg'], lose: ['st_gg', 'st_yaru'],
   reply: {st_yoro: 'st_yoro', st_gg: 'st_gg', st_thanks: 'st_thanks', st_doya: 'st_yaru', st_nice: 'st_thanks', st_mada: 'st_mada', st_shimatta: 'st_doya', st_yaru: 'st_doya', st_sugoi: 'st_thanks', st_kami: 'st_shimatta',
     st_ikuzo: 'st_mada', st_majime: 'st_yoro', st_barabara: 'st_doya', st_girigiri: 'st_shimatta', st_pipo: 'st_pipo', st_zero1: 'st_zero1', st_hande: 'st_mada', st_saitan: 'st_yaru', st_saikyo: 'st_yaru'}};
-const cpuTalks = () => !net.on && !!G && G.n === 2 && !ui.puzzle && (settings.mode === 'cpu' || !!ui.boss || !!ui.stage);
+const cpuTalks = () => !net.on && !!G && G.n === 2 && !ui.puzzle && (settings.mode === 'cpu' || !!ui.boss || !!ui.stage) && !lesMode();
 function cpuSay(list, chance, delay){
   if (!cpuTalks() || Math.random() > chance) return;
   const id = list[Math.floor(Math.random() * list.length)], gid = gameId();
@@ -9272,8 +9458,12 @@ const ST_ART = {
 //   my: a loadout lent for this place {c: character, k: [left, right chalks]} (null = my own)
 //   start: [[mine], [his]] (null = 1·1 against 1·1); g: the gauges at the start [mine, his]; om: [[mine], [his]] passives
 //   stars: the ★ conditions ({t: 'moves', n} | {t: 'nolose'}); the first ★ is winning
-//   les: the lesson on the first try — steps (each: me = the move to make, say = the rival's line, hint = what to tap,
-//        cpu = the rival's reply, wait = the rival's line while it replies), done = the line after; hi = a greeting only
+//   les: the lesson on the first try (its own screen; the rival is the teacher, talking at the bottom):
+//        name (the lesson's title), badge (what it teaches, on the clear), intro (lines read before the first step),
+//        steps (each: me = the one move to make, talk = lines read before it, say = the line while it is to be made,
+//        ok = the line once it is made (of: the face for it), cpu = the rival's fixed reply, wait = its line meanwhile),
+//        done = the line on the clear; hi = a greeting only (no lesson screen).
+//        A line: a string or {t, f: the face (n / joy / wow / oops / cool), at: what it points at (me / opp / me0 / me1 / skill)}
 //   reward (first clear: coins, jewels, items), join (who becomes a friend), memo (a 思い出: name, art, ep, cond)
 // A 思い出's cond: {t: 'clear' | 'stars' | 'nolose' | 'moves', n | 'split', n | 'merge', n | 'skill', n |
 //   'fx', a, n, ko (a chalk ability of mine firing n times; ko: each time taking a hand) | 'revived' (win after the rival's ふっかつ)}
@@ -9317,95 +9507,118 @@ const ST_CHAPTERS = [
       {id: 'gk_gate', place: '校門', x: 0, y: 0, theme: 'タッチ', enemy: 'iincho', level: 'weak', type: 'def', ab: 'off', spar: true, start: [[1, 1], [1, 1]],
         learn: 'タッチで相手の指を増やす。ちょうど5本になった手は消える。相手の両手を消したら勝ち！',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'attack', from: 1, to: 0}, say: 'まずはタッチから！ 光っている自分の右手をタップして、わたしの左手をタップしてね。', hint: '自分の右手 → 相手の左手', cpu: {kind: 'attack', from: 0, to: 0}, wait: 'じゃあ、わたしの番。2本の手で、あなたの左手にタッチ！'},
-          {me: {kind: 'attack', from: 0, to: 0}, say: 'さわった手の本数だけ、指が増えるの。ちょうど5本になった手は消えるわ。その3本の手で、わたしの2本の手をタッチ！', hint: '自分の左手（3本）→ 相手の左手（2本）'}],
-          done: '3+2で5本、消えた！ 相手の両手を消したら勝ちよ。ここからは手かげんしてあげるから、いろいろためしてみて！'},
+        les: {name: 'タッチしてみよう', badge: 'タッチ',
+          intro: [{t: 'ようこそ、わりばし学園へ！ わたしがルールを教えるね。', f: 'joy'}, {t: '下の2つがあなたの手。数字は指の本数よ。', at: 'me'}, {t: '上の2つがわたしの手。', at: 'opp'}],
+          steps: [
+          {me: {kind: 'attack', from: 1, to: 0}, say: 'あなたの右手で、わたしの左手にタッチしてみて！', ok: 'タッチされた手は指がふえるの。1+1で2本！', cpu: {kind: 'attack', from: 0, to: 0}, wait: 'つぎはわたしの番。えいっ！'},
+          {me: {kind: 'attack', from: 0, to: 0}, talk: [{t: 'ちょうど5本になった手は、消えちゃうの。', f: 'wow'}], say: '3本の左手で、わたしの2本の手にタッチ！', ok: '3+2で5本！ わたしの手が消えちゃった。'}],
+          done: '相手の手を両方消したら勝ち！ ここからは自由に勝負してみて。'},
         reward: {coins: 50, jewels: 30},
         memo: {id: 'mm_gate', name: '入学の日の写真', art: null, ep: 'ちょっと緊張した顔で写っている、入学式の日の一枚。うしろで委員長がこっそりピースしている。', cond: {t: 'moves', n: 10}}},
       {id: 'gk_1_1', place: '1年1組', x: 990, y: 0, theme: '分身', enemy: 'iincho', level: 'weak', type: 'def', ab: 'off', start: [[0, 2], [0, 1]],
         learn: '片手が0本になっても「分身」で指を左右に分け直せる。両手がそろえば攻め方が増える',
         stars: [{t: 'moves', n: 12}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'split', hands: [1, 1]}, say: '片手が0本でも、あきらめないで。「分身」を使えば、指を左右に分け直せるの。下のボタンから、1本と1本に分けてみて！', hint: '下の「分身・合成」→「1 · 1」'}],
-          done: '両手がそろうと、攻め方が増えるでしょ？ さあ、本気の勝負よ！'},
+        les: {name: '分身で分けなおそう', badge: '分身',
+          intro: [{t: 'あなたの左手、0本になっちゃったね。', at: 'me', f: 'oops'}, {t: 'でもだいじょうぶ。「分身」を教えるわ。', f: 'joy'}],
+          steps: [
+          {me: {kind: 'split', hands: [1, 1]}, say: '「分身」で、2本を1本と1本に分けてみて！', ok: 'これで両手が使えるね！'}],
+          done: '両手がそろうと、攻め方がふえるの。さあ、勝負よ！'},
         reward: {coins: 60, jewels: 30, items: [{kind: 'stamp', id: 'st_ikuzo'}]}, join: 'iincho',
         memo: {id: 'mm_1_1', name: '委員長のメガネふき', art: null, ep: '「指のくもりは心のくもり！」が口ぐせの委員長が、いつも持ち歩いているメガネふき。', cond: {t: 'split', n: 2}}},
       {id: 'gk_1_2', place: '1年2組', x: 1450, y: 0, theme: '合成', enemy: 'barabara', level: 'weak', type: 'wild', ab: 'off', start: [[1, 2], [0, 1]],
         learn: '「合成」で両手の指をひとつにまとめる。大きな数を作って、一気にとどめ！',
         stars: [{t: 'moves', n: 3}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'merge'}, say: 'ぼくはバラバラだけど、指はまとめられるんだ！ 「合成」で、両手の指をひとつにまとめてみて！', hint: '下の「分身・合成」→ まとめる', wait: 'へへっ、その手にタッチしちゃうよ！'},
-          {me: {kind: 'attack', to: 1}, say: '4本の手ができた！ その手で、ぼくの1本の手をタッチすれば……？', hint: '4本の手 → 相手の1本の手'}]},
+        les: {name: '合成でまとめよう', badge: '合成',
+          intro: [{t: '1年2組へようこそ！ ぼく、ばらばらくん！', f: 'joy'}],
+          steps: [
+          {me: {kind: 'merge'}, say: '「合成」で、両手の指を1つの手にまとめてみて！', ok: '1+2で、3本の手ができた！', wait: 'へへっ、その手にタッチしちゃお！'},
+          {me: {kind: 'attack', to: 1}, say: 'その4本の手で、ぼくの1本の手にタッチしたら……？', ok: '4+1で5本！ ぼくの手がぜんぶ消えた〜！', of: 'wow'}],
+          done: 'まとめると、大きな数が作れるんだ。まいった！'},
         reward: {coins: 60, jewels: 30},
         memo: {id: 'mm_1_2', name: '落書きだらけのノート', art: null, ep: 'ばらばらくんのノート。ページごとに字の大きさがバラバラだけど、最後のページにだけ「まとめ」と大きく書いてある。', cond: {t: 'merge', n: 1}}},
       {id: 'gk_2_1', place: '2年1組', x: 1910, y: 0, theme: '先を読む', enemy: 'bancho', level: 'weak', type: 'atk', ab: 'off', start: [[2, 4], [1, 2]],
         learn: '消せる手があっても、すぐ消すのが正解とはかぎらない。相手の次の番を読もう',
         stars: [{t: 'moves', n: 16}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'split', hands: [3, 3]}, say: 'へっ、その4本でオレの1本を消したくなっただろ？ 消したら最後、オレの反撃で終わりだぜ。ここは「分身」で3と3にしてみな。', hint: '下の「分身・合成」→「3 · 3」'}],
-          done: '消せる手があっても、すぐ消すとはかぎらねえ。相手の次の番まで考えな！ いくぜ！'},
+        les: {name: '先を読もう', badge: '先読み',
+          intro: [{t: 'オレは番長。ここを通りたきゃ、オレに勝ちな。', f: 'cool'}, {t: 'おまえの4本なら、オレの1本を消せるよな？', at: 'opp'}, {t: 'だが消したら最後、オレの反撃で終わりだぜ。', f: 'cool'}],
+          steps: [
+          {me: {kind: 'split', hands: [3, 3]}, say: 'ここは「分身」で、3本と3本に分けてみな。', ok: 'いい判断だ。すぐ消すのが正解とはかぎらねえ。'}],
+          done: '相手の次の番まで考えな。いくぜ！'},
         reward: {coins: 80, jewels: 30},
         memo: {id: 'mm_2_1', name: '番長の学ラン', art: null, ep: '番長がいつも肩にかけている学ラン。内ポケットに「1手先じゃねえ、3手先を見ろ」と書いてある。', cond: {t: 'nolose'}}},
       // ---------- 中盤: the abilities ----------
       {id: 'gk_staff', place: '職員室', x: 2710, y: 0, theme: 'キャラスキル', enemy: 'katabutsu', level: 'weak', type: 'def', ab: 'skill', my: {c: 'waribo', k: ['auto', 'auto']}, g: [3, 0], start: [[1, 3], [1, 3]],
         learn: 'ゲージが3たまるとキャラのスキルが使える。スキルを使っても自分の番はつづく',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'skill', h: [[2, 3], [1, 3]]}, say: '職員室では静かに。ゲージが3つたまると、キャラのスキルが使えます。下のスキルを押して「左の手 1本 → 2本」を選びなさい。', hint: 'スキル「かぞえなおし」→「左の手 1本 → 2本」'},
-          {me: {kind: 'attack', from: 0, to: 1}, say: 'スキルを使っても、あなたの番はつづきます。2本になった左手で、わたしの3本の手をタッチ！', hint: '自分の左手（2本）→ 相手の右手（3本）'}],
-          done: 'よろしい。ゲージはまた3ターンでたまります。わたしの「ガード」にも気をつけなさい。'},
+        les: {name: 'スキルを使おう', badge: 'スキル',
+          intro: [{t: '職員室では静かに。かたぶつ先生です。'}, {t: 'ゲージが3つたまると、キャラの「スキル」が使えます。', at: 'skill'}],
+          steps: [
+          {me: {kind: 'skill', h: [[2, 3], [1, 3]]}, say: 'スキルで、左手を1本から2本にしなさい。', ok: 'よろしい。スキルのあとも、あなたの番です。'},
+          {me: {kind: 'attack', from: 0, to: 1}, say: '2本の左手で、わたしの3本の手にタッチ！', ok: '2+3で5本。おみごと。'}],
+          done: 'ゲージはまた3ターンでたまります。わたしの「ガード」にも気をつけなさい。'},
         reward: {coins: 80, jewels: 30, items: [{kind: 'stamp', id: 'st_majime'}]}, join: 'katabutsu',
         memo: {id: 'mm_staff', name: '先生の赤ペン', art: null, ep: 'かたぶつ先生の採点用の赤ペン。キャップに小さく「かぞえなおし、よし！」と書いてある。', cond: {t: 'skill', n: 2}}},
       {id: 'gk_art', place: '図工室', x: 3170, y: 0, theme: 'チョーク能力', enemy: 'barabara', level: 'weak', type: 'wild', ab: 'full', nk: 0, my: {c: 'waribo', k: ['fire', 'auto']}, start: [[3, 2], [1, 1]],
         learn: 'チョークには能力がある。「ほのお」の手でタッチすると、1本多く足せる',
         stars: [{t: 'moves', n: 12}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'attack', from: 0, to: 0}, say: '左手に持ってるのは「炎チョーク」！ 能力「ほのお」で、その手でタッチすると1本多く足せるんだ。3本の左手で、ぼくの1本をタッチしてみて！', hint: '左手（ほのお）→ 相手の左手'}],
-          done: '3+1、さらにほのおで+1。5本で消えた！ チョークの能力は、手の上のマークでわかるよ。あと2回使える！'},
+        les: {name: 'チョークの能力', badge: 'ほのお',
+          intro: [{t: '図工室へようこそ！ 今日はチョークの話だよ。', f: 'joy'}, {t: '左手の「炎チョーク」には、能力「ほのお」があるんだ。', at: 'me0'}, {t: 'この手でタッチすると、1本多く足せるよ！', at: 'me0'}],
+          steps: [
+          {me: {kind: 'attack', from: 0, to: 0}, say: '3本の左手で、ぼくの1本の手にタッチしてみて！', ok: '3+1、ほのおでさらに+1。5本で消えた！', of: 'wow'}],
+          done: 'チョークの能力は、手の上のマークでわかるよ。あと2回使える！'},
         reward: {coins: 80, jewels: 30, items: [{kind: 'stamp', id: 'st_barabara'}]}, join: 'barabara',
         memo: {id: 'mm_art', name: 'ねんど細工のわりばし', art: null, ep: 'ばらばらくんが図工の時間に作った、ねんどのわりばし。なぜか指が5本ついている。', cond: {t: 'fx', a: 'fire', ko: 1, n: 2}}},
       {id: 'gk_music', place: '音楽室', x: 3630, y: 0, theme: '条件つきの能力', enemy: 'tokei', level: 'weak', type: 'brain', ab: 'full', nk: 0, my: {c: 'waribo', k: ['auto', 'onpu']}, start: [[1, 2], [1, 1]],
         learn: '条件がそろうと発動するチョークもある。「リズム」は、前の番とちがう手でタッチすると1本多く足す',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'attack', from: 0, to: 0}, say: 'チクタク。右手の「音符チョーク」は「リズム」。前の番とちがう手でタッチすると、1本多く足せます。まずは左手でタッチ！', hint: '左手 → 相手の左手', cpu: {kind: 'attack', from: 1, to: 0}, wait: 'では、わたしの番です。チクタク。'},
-          {me: {kind: 'attack', from: 1, to: 0}, say: '前の番は左手でした。だから今、右手でタッチするとリズムが発動します。右手で、わたしの2本の手をタッチ！', hint: '右手（リズム）→ 相手の左手（2本）'}],
-          done: '2+2、リズムで+1。ぴったり5本です。条件がそろったチョークは光ります。よく見て使いなさい。'},
+        les: {name: 'リズムを使おう', badge: 'リズム',
+          intro: [{t: 'チクタク。音楽室のとけい先生です。'}, {t: '右手の「音符チョーク」は「リズム」。', at: 'me1'}, {t: '前の番とちがう手でタッチすると、1本多く足せます。', at: 'me1'}],
+          steps: [
+          {me: {kind: 'attack', from: 0, to: 0}, say: 'まずは左手で、わたしの左手にタッチ！', ok: 'けっこう。では、わたしの番です。', cpu: {kind: 'attack', from: 1, to: 0}, wait: 'チクタク……えいっ。'},
+          {me: {kind: 'attack', from: 1, to: 0}, talk: [{t: 'さっきは左手でしたね。だから今は、右手でリズム発動です。', at: 'me1'}], say: '右手で、わたしの2本の手にタッチ！', ok: '2+2、リズムで+1。ぴったり5本です。'}],
+          done: '条件がそろったチョークは光ります。よく見て使いなさい。'},
         reward: {coins: 80, jewels: 30, items: [{kind: 'stamp', id: 'st_saitan'}]}, join: 'tokei',
         memo: {id: 'mm_music', name: 'メトロノーム', art: null, ep: '音楽室のメトロノーム。とけい先生が「わたしより正確だ」と認めた、ただひとつの道具。', cond: {t: 'fx', a: 'rhythm', n: 2}}},
       {id: 'gk_sci', place: '理科室', x: 4090, y: 0, theme: '守りの能力', enemy: 'pipo', level: 'weak', type: 'skill', ab: 'full', nk: 0, my: {c: 'waribo', k: ['cream', 'auto']}, start: [[3, 1], [1, 1]],
         learn: '守りの能力もある。「はなびら」の手は、タッチされても足される本数が半分（切り上げ）になる',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'attack', from: 1, to: 1}, say: 'ピポ！ 左手の「クリーム色」は守りの能力「はなびら」ピポ。まずは右手で、ワタシの右手をタッチするピポ。', hint: '右手 → 相手の右手', cpu: {kind: 'attack', from: 1, to: 0}, wait: 'ワタシの2本で、その3本の手をタッチするピポ……3+2で消えるピポ！'}],
-          done: 'あれれ？ はなびらで、足されたのは半分の1本だけピポ！ 今度はそっちの番ピポ。'},
+        les: {name: '守りの能力', badge: 'はなびら',
+          intro: [{t: 'ピポ！ 理科室へようこそピポ。', f: 'joy'}, {t: '左手の「クリーム色」は、守りの能力「はなびら」ピポ。', at: 'me0'}, {t: 'タッチされても、ふえる数が半分になるピポ。', at: 'me0'}],
+          steps: [
+          {me: {kind: 'attack', from: 1, to: 1}, say: 'まずは右手で、ワタシの右手にタッチするピポ。', ok: 'OKピポ！ つぎはワタシの番ピポ。', cpu: {kind: 'attack', from: 1, to: 0}, wait: 'ワタシの2本で、その3本の手をねらうピポ！'}],
+          done: 'あれれ？ はなびらで、1本しかふえなかったピポ！'},
         reward: {coins: 80, jewels: 30, items: [{kind: 'stamp', id: 'st_pipo'}]}, join: 'pipo',
         memo: {id: 'mm_sci', name: 'ふしぎな隕石', art: null, ep: '理科室のたなにある、ピポ星人が「ふるさとの石ピポ」と言いはる隕石。さわるとちょっとあたたかい。', cond: {t: 'nolose'}}},
       {id: 'gk_lib', place: '図書室', x: 4550, y: 0, theme: 'ゲージをためる', enemy: 'robo', level: 'weak', type: 'brain', ab: 'full', nk: 0, my: {c: 'waribo', k: ['gold', 'auto']}, start: [[1, 1], [1, 1]],
         learn: 'ゲージは自分の番ごとに1たまる。「ほうせき」の手でタッチすると、さらに+1。スキルが早く使える',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'attack', from: 0, to: 0}, say: 'ピピッ。ゲージは、自分の番が来るたびに1たまります。左手の「金粉チョーク」は「ほうせき」。この手でタッチすると、さらにゲージ+1です。', hint: '左手（ほうせき）→ 相手の左手', cpu: {kind: 'attack', from: 0, to: 1}},
-          {me: {kind: 'skill'}, say: 'ピピッ。ゲージが満タンになりました。ふつうより1ターン早いです。スキルを使ってみてください。', hint: 'スキル → 好きな使い方をえらぶ'}],
-          done: 'スキルのあとも、あなたの番です。ゲージをためて、どんどん使ってください。ピピッ。'},
+        les: {name: 'ゲージをためよう', badge: 'ほうせき',
+          intro: [{t: 'ピピッ。図書室のロボ先生です。'}, {t: 'ゲージは、自分の番が来るたびに1たまります。', at: 'skill'}, {t: '左手の「金粉チョーク」は「ほうせき」。タッチするとゲージがさらに+1です。', at: 'me0'}],
+          steps: [
+          {me: {kind: 'attack', from: 0, to: 0}, say: '左手で、わたしの左手にタッチしてください。', ok: 'ほうせきで、ゲージが1つ多くたまりました。ピピッ。', cpu: {kind: 'attack', from: 0, to: 1}},
+          {me: {kind: 'skill'}, say: 'ゲージが満タンです。スキルを使ってみてください。', ok: 'ふつうより1ターン早く使えました。'}],
+          done: 'スキルのあともあなたの番です。どんどん使ってください。ピピッ。'},
         reward: {coins: 120, jewels: 30, items: [{kind: 'stamp', id: 'st_zero1'}]}, join: 'robo',
         memo: {id: 'mm_lib', name: 'ハンコだらけの貸し出しカード', art: null, ep: '図書室の貸し出しカード。ハンコが3つたまるたびに、ロボ先生が「ピピッ、充電完了」と言う。', cond: {t: 'skill', n: 3}}},
       {id: 'gk_nurse', place: '保健室', x: 5010, y: 0, theme: '相手を知る', enemy: 'girigiri', level: 'normal', type: 'comeback', ab: 'full', nk: 0, my: {c: 'waribo', k: ['fire', 'cream']}, start: [[1, 1], [1, 1]],
         learn: '上の「能力」ボタンで、相手のスキルとチョークが見られる。ふっかつしてくる相手に注意',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'info'}, say: 'ぎりぎりセーフ！ ……ねえ、わたしのスキル、知ってる？ 上の「能力」ボタンを押すと、相手のスキルとチョークが見られるよ。', hint: '上の「能力」をタップ'}],
-          done: 'わたしのスキルは「ふっかつ」。消えた手を1回だけ、1本でもどせるの。消してもまだ終わりじゃないよ！'},
+        les: {name: '相手の能力を見よう', badge: '能力チェック',
+          intro: [{t: 'ぎりぎりセーフ！ 保健室のぎりぎりさんだよ。', f: 'oops'}],
+          steps: [
+          {me: {kind: 'info'}, say: '上の「能力」で、相手のスキルとチョークが見られるよ。押してみて！', ok: 'そう！ 勝負の前にチェックしよう。'}],
+          done: 'わたしのスキルは「ふっかつ」。消えた手を1回だけもどせるの。'},
         reward: {coins: 120, jewels: 30, items: [{kind: 'stamp', id: 'st_girigiri'}]}, join: 'girigiri',
         memo: {id: 'mm_nurse', name: 'ばんそうこう', art: null, ep: 'ぎりぎりさんがいつもひざに貼っているばんそうこう。「ころんでも、何度でも起き上がるのがわたし」。', cond: {t: 'revived'}}},
       {id: 'gk_home', place: '家庭科室', x: 5470, y: 0, theme: '組み合わせ', enemy: 'iincho', level: 'normal', type: 'def', ab: 'full', nk: 0, my: {c: 'waribo', k: ['auto', 'kizuna']}, g: [3, 0], start: [[2, 2], [1, 1]],
         learn: 'スキルとチョークは組み合わせられる。「連携」は、スキルを使った直後のタッチで1本多く足す',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
-        les: {steps: [
-          {me: {kind: 'skill', h: [[2, 3], [1, 1]]}, say: '料理も勝負も組み合わせが大事よ。右手の「絆チョーク」は「連携」。スキルを使った直後のタッチで1本多く足せるの。まずはスキルで、右手を2本から3本に！', hint: 'スキル →「右の手 2本 → 3本」'},
-          {me: {kind: 'attack', from: 1, to: 0}, say: 'スキルの直後だから連携が発動するわ！ 3本の右手で、わたしの1本の手をタッチ！', hint: '右手（連携）→ 相手の左手（1本）'}],
-          done: '3+1、連携で+1。5本！ スキルとチョーク、ふたつ合わせれば届かなかった手にも届くのよ。'},
+        les: {name: '組み合わせ技', badge: '連携',
+          intro: [{t: '家庭科室よ。料理も勝負も、組み合わせが大事！', f: 'joy'}, {t: '右手の「絆チョーク」は「連携」。スキルのすぐあとのタッチで、1本多く足せるの。', at: 'me1'}],
+          steps: [
+          {me: {kind: 'skill', h: [[2, 3], [1, 1]]}, say: 'まずはスキルで、右手を2本から3本に！', ok: 'いいわ！ 連携のチョークが光ってるでしょ？'},
+          {me: {kind: 'attack', from: 1, to: 0}, say: '3本の右手で、わたしの1本の手にタッチ！', ok: '3+1、連携で+1。5本！'}],
+          done: 'スキルとチョーク、合わせれば届かなかった手にも届くのよ。'},
         reward: {coins: 120, jewels: 30},
         memo: {id: 'mm_home', name: '手作りクッキー', art: null, ep: '家庭科の実習で委員長が焼いたクッキー。形はバラバラだけど、味はばっちり。', cond: {t: 'fx', a: 'renkei', ko: 1, n: 2}}},
       // ---------- 終盤: real battles, my own loadout ----------
@@ -9522,26 +9735,49 @@ async function startStage2(id){
   newStageGame();
   $('#splashB').innerHTML = `<div class="sp-boss" style="display:grid;place-items:center">${avatarHTML(def.ch, 'xl')}</div>`;
   const lent = st2LentText(st);
-  if (st.boss) showSplash('最終決戦', `${st.num}「${st.place}」・${def.ch.who}・王の加護「王のマント」「不死身の王冠」`, 'boss');
+  if (ui.les && ui.les.n) showSplash(`${st.num}「${st.place}」`, `レッスン${lesNum(st.id)}「${st.les.name}」・先生：${def.ch.who}` + (lent ? `・${lent}を借りる` : ''), 'les');
+  else if (st.boss) showSplash('最終決戦', `${st.num}「${st.place}」・${def.ch.who}・王の加護「王のマント」「不死身の王冠」`, 'boss');
   else showSplash(`${st.num}「${st.place}」`, `テーマ：${st.theme || '実戦'}・${def.ch.who}（${levelLabel(def)}）` + (lent ? `・${lent}を借りて戦う` : st.ab !== 'off' ? `・${ST_ABTXT[st.ab]}` : '') + (plan.limit ? `・${plan.limit}手以内` : ''));
 }
-// ===== レッスン: the first try at a place walks through its theme =====
-// The rival says what to do in a bubble, only the buttons for that move work (and light up), and the rival's replies are
-// fixed until the move has been made once; then it is a free game. Skippable; once done (or skipped, or the place cleared)
-// a place starts without it.
+// ===== レッスン: the first try at a place is a lesson, on a screen of its own =====
+// The rival is the teacher. It talks in the window at the bottom; the one move to make is lit up a tap at a time (a yellow
+// frame, the rest dimmed, a white finger tapping it); a right move is cheered (せいかい！, stars, a sound, the bar fills,
+// the teacher's face) and the next line comes by itself; the rival's replies are fixed. Buttons not taught yet are hidden.
+// At the end the lesson's clear, then the normal battle screen. Skippable; once done (or skipped, or the place cleared) a
+// place starts without it. The rules, the positions and the rewards are the same with or without it.
 const lesKey = id => 'waribashi-les-' + id;
 const lesSeen = st => lsGet(lesKey(st.id)) === '1' || st2Stars(st.id) > 0;
+// a button shows in a lesson once the place that teaches it has been reached
+const LES_TEACH = {shape: 'gk_1_1', skill: 'gk_staff', info: 'gk_nurse'};
+const LES_OK_MS = 1450;   // how long a right move is cheered before the game goes on
+const lesLine = x => !x ? null : typeof x === 'string' ? {t: x} : x;
+const lesNum = id => ST_ALL.filter(s => s.les && s.les.steps).findIndex(s => s.id === id) + 1;
 function lesStart(sg){
   const st = sg.st2, L = st && st.les;
   ui.les = null;
   if (!L || lesSeen(st)) return;
   const n = (L.steps || []).length;
-  ui.les = {id: st.id, L, n, step: 0, cpu: null, phase: n ? 'steps' : 'done', say: n ? '' : L.hi || '', game: ui.gameSeq};
+  ui.les = {id: st.id, L, n, step: 0, page: 0, cpu: null, phase: n ? 'steps' : 'done', say: n ? '' : L.hi || '', game: ui.gameSeq, hold: 0, ok: null, last: null};
   if (!n) lsSet(lesKey(st.id), '1');   // a greeting only: seen once it is shown
 }
 function lesOn(){ return !!(ui.les && ui.les.phase !== 'off' && G && ui.stage && ui.stage.st2 && ui.les.id === ui.stage.st2.id && ui.les.game === ui.gameSeq); }
-// the move the lesson waits for (null: any move)
-function lesExpect(){ const L = ui.les; return lesOn() && L.phase === 'steps' && !G.over && G.turn === 0 && L.step < L.n ? L.L.steps[L.step].me : null; }
+// the lesson's own screen: from its first line to its clear (a greeting-only place keeps the normal screen)
+function lesMode(){ return lesOn() && ui.les.n > 0 && ui.les.phase !== 'done' && ui.screen === 'game'; }
+function lesKnows(f){
+  const L = ui.les, a = L ? ST_ALL.findIndex(s => s.id === L.id) : -1;
+  return a < 0 || a >= ST_ALL.findIndex(s => s.id === LES_TEACH[f]);
+}
+// the lines read (a tap each) before the current step's move: the lesson's opening ones, then the step's own
+function lesPages(){ const L = ui.les, s = L.L.steps[L.step]; return (L.step === 0 ? L.L.intro || [] : []).concat((s && s.talk) || []).map(lesLine); }
+const lesHolding = () => !!ui.les && (!!ui.les.cheer || Date.now() < ui.les.hold);   // a right move being (or about to be) cheered
+// what the lesson waits for on my turn (null: any move). {kind: 'talk'}: lines being read; {kind: 'hold'}: a move cheered
+function lesExpect(){
+  const L = ui.les;
+  if (!lesOn() || G.over || G.turn !== 0 || L.phase === 'done') return null;
+  if (lesHolding() || L.phase === 'clear') return {kind: 'hold'};
+  if (L.phase !== 'steps' || L.step >= L.n) return null;
+  return L.page < lesPages().length ? {kind: 'talk'} : L.L.steps[L.step].me;
+}
 function lesMatch(e, m){
   if (!e || !m || e.kind !== m.kind) return false;
   if (e.kind === 'attack') return (e.from === undefined || m.from === e.from) && (e.to === undefined || m.to === e.to);
@@ -9550,22 +9786,46 @@ function lesMatch(e, m){
   if (e.kind === 'skill') return !e.h || JSON.stringify(m.h) === JSON.stringify(e.h);
   return true;
 }
+// all steps made (and the rival's last fixed reply): the clear (the rival waits, and so does the result if the game is over)
 function lesDone(){
   const L = ui.les;
   lsSet(lesKey(L.id), '1');
   L.cpu = null;
-  if (L.L.done) { L.phase = 'done'; L.say = L.L.done; } else L.phase = 'off';
+  L.phase = 'clear';
 }
 function lesAfterMine(m){
   const L = ui.les;
   if (!lesOn()) return;
-  if (L.phase === 'done') { if (m.kind !== 'info') L.phase = 'off'; return; }   // the last line goes away with my next move
+  if (L.phase === 'done') { if (m.kind !== 'info') L.phase = 'off'; return; }   // a greeting goes away with my next move
   if (L.phase !== 'steps') return;
   const s = L.L.steps[L.step];
-  if (!s || !lesMatch(s.me, m)) return;
-  L.step++;
+  if (!s || L.page < lesPages().length || !lesMatch(s.me, m)) return;
+  L.step++; L.page = 0;
   L.cpu = s.cpu || null;
+  L.last = s;
+  L.ok = {t: s.ok || 'せいかい！', f: s.of || 'joy', until: 0};
   if (L.step >= L.n) { if (L.cpu) L.phase = 'cpu'; else lesDone(); }
+  L.cheer = true;
+  if (m.kind !== 'info') lesCheerNow();   // the 能力 sheet: cheered once it is put away
+}
+// せいかい！: the word, stars, the sound, the bar, the teacher's face; the game waits for it
+function lesCheerNow(){
+  const L = ui.les;
+  if (!L || !L.cheer || !$('#abInfo').hidden) return;
+  L.cheer = false;
+  L.hold = Date.now() + LES_OK_MS;
+  L.ok.until = L.hold;
+  L.cheerAt = Date.now();
+  ui.cpuHold = Math.max(ui.cpuHold || 0, L.hold);
+  sfx('ok');
+  if (navigator.vibrate && !reduceMotion.matches) try { navigator.vibrate(18); } catch(e) {}
+  const el = $('#lesOk'), b = $('#board').getBoundingClientRect();
+  el.style.setProperty('--x', `${b.left + b.width / 2}px`); el.style.setProperty('--y', `${b.top + b.height / 2}px`);
+  el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  clearTimeout(L.okT);
+  L.okT = setTimeout(() => { el.hidden = true; }, 1300);
+  setTimeout(() => dust(b.left + b.width / 2, b.top + b.height / 2, ['#ffd84d', '#fff6c4', '#ff9ec4', '#9fe0ff'], 26, 150, 'star'), 60);
+  setTimeout(() => { if (ui.les === L) { render(); maybeCpu(); } }, LES_OK_MS + 40);
 }
 // the rival's fixed reply during the lesson (null: it plays as it likes)
 function lesCpuMove(){
@@ -9575,8 +9835,270 @@ function lesCpuMove(){
   L.cpu = null;
   const m = c.kind === 'skill' ? abOptions(G, r).find(o => !c.h || JSON.stringify(o.h) === JSON.stringify(c.h))
     : legalMoves(G, r).find(x => x.kind === c.kind && (c.kind !== 'attack' || (x.from === c.from && x.to === c.to && x.target === 0)) && (c.kind !== 'split' || (x.hands[0] === c.hands[0] && x.hands[1] === c.hands[1])));
-  if (L.phase === 'cpu') lesDone();
+  if (L.phase === 'cpu') {   // its last reply: let it be seen, then the clear
+    lesDone();
+    L.hold = Date.now() + 1900;
+    setTimeout(() => { if (ui.les === L) render(); }, 1940);
+  }
   return !m ? null : m.kind === 'skill' || m.target !== undefined ? m : {...m, target: 0};
+}
+// the clear holds the rival's next move and the result screen until it is put away
+function lesBlocks(){ return lesOn() && ui.les.n > 0 && ui.les.phase === 'clear'; }
+function lesFinish(){
+  const L = ui.les;
+  if (!L || L.phase !== 'clear') return;
+  L.phase = 'off';
+  sfx('tap');
+  document.body.classList.add('les-leave');
+  setTimeout(() => document.body.classList.remove('les-leave'), 500);
+  render(); maybeCpu();
+}
+// read on: the line typed out at once, or the next line
+function lesNext(){
+  const L = ui.les;
+  if (!lesMode()) return;
+  if (L.typing) { lesTypeEnd(); return; }
+  if (lesExpect() && lesExpect().kind === 'talk') { L.page++; sfx('tap'); render(); }
+}
+function lesSkip(){
+  if (!ui.les) return;
+  const L = ui.les;
+  if (lesMode() && !(L.skipArm > Date.now())) {   // a lesson: a second tap to be sure
+    L.skipArm = Date.now() + 2600; sfx('tap'); renderLes();
+    setTimeout(() => { if (ui.les === L) renderLes(); }, 2650);
+    return;
+  }
+  lsSet(lesKey(L.id), '1');
+  L.phase = 'off'; L.cpu = null; L.hold = 0;
+  if (panel) panel = null;
+  sfx('tap'); render(); maybeCpu();
+}
+// ----- what to point at, and what to say in the middle of the board -----
+const lesHandEl = (k, i) => $(k ? `#opps .hand[data-i="${i}"]` : `#seat0 .hand[data-i="${i}"]`);
+const LES_LR = ['左手', '右手'];
+// {els, text}: the thing to tap now (one tap at a time: my hand, then its target; a button, then its choice)
+function lesTarget(te){
+  if (!te || !interactive()) return null;
+  const live = k => [0, 1].filter(i => G.hands[k][i] > 0);
+  if (te.kind === 'attack') {
+    const src = sourceHand();
+    if (src === null || (te.from !== undefined && src !== te.from)) {
+      const is = te.from !== undefined ? [te.from] : live(0);
+      return {els: is.map(i => lesHandEl(0, i)), text: is.length === 1 ? `自分の${LES_LR[is[0]]}をタップ` : '自分の手をタップ'};
+    }
+    const is = te.to !== undefined ? [te.to] : live(1);
+    return {els: is.map(i => lesHandEl(1, i)), text: is.length === 1 ? `相手の${LES_LR[is[0]]}をタップ` : '相手の手をタップ'};
+  }
+  const chips = () => [...$$('#splits .chip.tut-hl')];
+  const chipText = cs => cs.length === 1 ? `「${(cs[0].querySelector('span') || cs[0]).textContent.trim()}」をタップ` : te.kind === 'merge' ? 'まとめる方をタップ' : '好きなものをタップ';
+  if (te.kind === 'split' || te.kind === 'merge') {
+    if (panel !== 'shape') return {els: [$('#shapeBtn')], text: '「分身・合成」をタップ'};
+    const cs = chips(); return cs.length ? {els: cs, text: chipText(cs)} : null;
+  }
+  if (te.kind === 'skill') {
+    if (panel !== 'skill') return {els: [$('#skillBtn')], text: 'スキルをタップ'};
+    const cs = chips(); return cs.length ? {els: cs, text: chipText(cs)} : null;
+  }
+  if (te.kind === 'info') return {els: [$('#lesInfo')], text: '「能力」をタップ'};
+  return null;
+}
+const lesAtEls = at => at === 'me' ? [lesHandEl(0, 0), lesHandEl(0, 1)] : at === 'opp' ? [lesHandEl(1, 0), lesHandEl(1, 1)]
+  : at === 'me0' ? [lesHandEl(0, 0)] : at === 'me1' ? [lesHandEl(0, 1)] : at === 'skill' ? [$('#skillBtn')] : at === 'info' ? [$('#lesInfo')] : null;
+// what to tap, written in the middle of the board under a little finger
+function lesDoPut(msg, text){
+  msg.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5a1.6 1.6 0 0 1 3.2 0V10l.9-.2a1.6 1.6 0 0 1 1.9 1.2l.6-.1a1.6 1.6 0 0 1 1.9 1.3l.1.4a1.5 1.5 0 0 1 1.6 1.5v2.4c0 2.6-1.7 4.8-4.1 5.5H10l-4-4.6a1.6 1.6 0 0 1 2.3-2.2l1.2 1.2z"/></svg><span></span>';
+  msg.lastChild.textContent = text;
+}
+// the middle of the board on my turn in a lesson: what to tap ('' while lines are read or a move is cheered; null: not mine)
+function lesDoText(){
+  if (!lesMode() || G.over) return null;
+  if (lesHolding() || ui.les.phase === 'clear') return '';   // a move being cheered: the board's middle left to it
+  if (G.turn !== 0) return null;
+  const te = lesExpect();
+  if (!te || te.kind === 'talk' || te.kind === 'hold') return '';
+  const t = lesTarget(te);
+  return t ? t.text : '';
+}
+// ----- the teacher's face and line -----
+const LES_EX = {n: 'normal', joy: 'smile', wow: 'surprise', oops: 'sad', cool: 'normal'};
+const LES_STAMP = {joy: 'star', wow: 'shock', oops: 'sweat', cool: 'smug'};
+function lesFaceHTML(id, f){
+  const ch = STAGE_CH.find(x => x.id === id) || STAGE_CH[0], ex = LES_EX[f] || 'normal';
+  if (charaPng[id] === undefined) charaStand(id);   // looks for a picture (chara/<id>_<face>.png) to use next time
+  if (charaPng[id] === true) return `<img class="lt-img" src="chara/${id}_${ex}.png" alt="">`;
+  if (CHARA_ART[id] && CHARA_BUST[id]) return charaSVG(id, ex, ch.c).replace('viewBox="0 0 200 300"', `viewBox="${CHARA_BUST[id]}"`);
+  return avatarHTML(Object.assign({}, ch, LES_STAMP[f] ? {face: LES_STAMP[f]} : {}));
+}
+// the line now: {t, f, more (a tap reads on)}
+function lesNow(){
+  const L = ui.les, now = Date.now();
+  if (L.ok && now < L.ok.until) return {t: L.ok.t, f: L.ok.f, kind: 'ok'};
+  if (L.phase === 'clear') return {t: L.L.done || 'レッスンクリア！', f: L.L.df || 'joy', kind: 'clear'};
+  if (G.over) return L.ok ? {t: L.ok.t, f: L.ok.f, kind: 'ok'} : null;
+  if (G.turn === 1) return L.last && L.last.wait ? {t: L.last.wait, f: 'cool', kind: 'wait'} : L.ok ? {t: L.ok.t, f: L.ok.f, kind: 'ok'} : null;
+  const ps = lesPages();
+  if (L.page < ps.length) return {t: ps[L.page].t, f: ps[L.page].f, kind: 'talk', more: true};
+  const s = L.L.steps[L.step];
+  return s ? {t: s.say, f: s.f, kind: 'say'} : null;
+}
+function lesTypeEnd(){ const L = ui.les; if (!L) return; clearInterval(L.typing); L.typing = null; const t = $('#lesTalk .lt-t'); if (t) t.textContent = L.typed || ''; $('#lesTalk').classList.remove('typing'); }
+function renderLesTalk(){
+  const L = ui.les, box = $('#lesTalk'), cur = lesNow(), st = ui.stage.st2, ch = stEnemy(st);
+  if (!cur) return;
+  const f = cur.f || 'n', fk = ch.id + ':' + f;
+  box.style.setProperty('--cc', ch.c);
+  box.classList.toggle('more', !!cur.more);
+  box.dataset.kind = cur.kind;
+  const face = box.querySelector('.lt-face');
+  if (face.dataset.k !== fk) {
+    face.dataset.k = fk; face.innerHTML = lesFaceHTML(ch.id, f);
+    face.classList.remove('hop', 'shake'); void face.offsetWidth;
+    if (f === 'joy') face.classList.add('hop'); else if (f === 'wow' || f === 'oops' || f === 'cool') face.classList.add('shake');
+  }
+  box.querySelector('.lt-name').textContent = ch.who;
+  const key = cur.kind + '|' + cur.t;
+  if (L.shown === key) return;
+  L.shown = key;
+  const t = box.querySelector('.lt-t');
+  t.setAttribute('aria-label', cur.t);
+  clearInterval(L.typing); L.typing = null; L.typed = cur.t;
+  if (reduceMotion.matches || ui.lesFast) { t.textContent = cur.t; box.classList.remove('typing'); return; }
+  let n = 0; t.textContent = ''; box.classList.add('typing');
+  L.typing = setInterval(() => { n += 2; t.textContent = cur.t.slice(0, n); if (n >= cur.t.length) lesTypeEnd(); }, 34);
+}
+// ----- the frame and the finger -----
+function lesSpotTo(els, ring, pad){
+  const sp = $('#lesSpot'), fi = $('#lesFinger'), rg = $('#lesRing');
+  if (!els || !els.length || els.some(e => !e || !e.getClientRects().length)) {
+    sp.classList.toggle('on', !!ring && ring === 'dim'); sp.classList.remove('soft'); rg.classList.remove('on');
+    if (ring === 'dim') { sp.style.left = '50%'; sp.style.top = '45%'; sp.style.width = '0px'; sp.style.height = '0px'; }
+    fi.classList.remove('on');
+    return;
+  }
+  const rs = els.map(e => e.getBoundingClientRect()), p = pad || 6;
+  const l = Math.min(...rs.map(r => r.left)) - p, t = Math.min(...rs.map(r => r.top)) - p, R = Math.max(...rs.map(r => r.right)) + p, B = Math.max(...rs.map(r => r.bottom)) + p;
+  const rad = els.length === 1 && els[0].classList.contains('hand') ? '26px' : '18px';
+  for (const e of [sp, rg]) { e.style.left = l + 'px'; e.style.top = t + 'px'; e.style.width = (R - l) + 'px'; e.style.height = (B - t) + 'px'; e.style.borderRadius = rad; }
+  sp.classList.add('on'); sp.classList.toggle('soft', ring === 'dim');
+  rg.classList.toggle('on', ring === 'tap');
+  fi.classList.toggle('on', ring === 'tap');
+  if (ring === 'tap') {
+    // the finger: on the first one, a little right of and under its middle; a button at the bottom: from above
+    const r = rs[0], down = !!els[0].closest('.actbar');
+    fi.classList.toggle('down', down);
+    fi.style.transform = `translate(${Math.round(r.left + r.width * (down ? .5 : .62))}px,${Math.round(r.top + r.height * (els[0].classList.contains('hand') ? .56 : down ? .42 : .58))}px)`;
+  }
+}
+function lesPlace(){
+  if (!lesMode() || busy || !$('#abInfo').hidden || !$('#result').hidden || !$('#splash').hidden || ui.les.phase === 'clear' || lesHolding()) { lesSpotTo(null); return; }
+  const te = lesExpect();
+  if (te && te.kind === 'talk') { const p = lesPages()[ui.les.page]; lesSpotTo(p && p.at ? lesAtEls(p.at) : null, 'dim', 4); return; }
+  const t = lesTarget(te);
+  lesSpotTo(t && t.els, 'tap', t && t.els[0] && t.els[0].classList.contains('hand') ? 4 : 5);
+}
+// keep the frame on its target while things move (the hands growing, a panel opening)
+function lesTrack(ms){
+  const L = ui.les;
+  if (!L) return;
+  L.trackTo = Math.max(L.trackTo || 0, performance.now() + (ms || 450));
+  if (L.trackRaf) return;
+  const f = () => { L.trackRaf = 0; lesPlace(); if (performance.now() < L.trackTo && ui.les === L) L.trackRaf = requestAnimationFrame(f); };
+  L.trackRaf = requestAnimationFrame(f);
+}
+// a tap somewhere else: the frame and the finger give a little shake
+function lesNudge(){
+  const rg = $('#lesRing');
+  if (!rg.classList.contains('on')) return;
+  rg.classList.remove('nudge'); void rg.offsetWidth; rg.classList.add('nudge');
+  clearTimeout(lesNudge.t); lesNudge.t = setTimeout(() => rg.classList.remove('nudge'), 480);
+  if (navigator.vibrate && !reduceMotion.matches) try { navigator.vibrate([8, 40, 8]); } catch(e) {}
+}
+// ----- the hands as big as the board allows (no scrolling) -----
+function lesFit(){
+  if (!document.body.classList.contains('les-mode')) return;
+  const b = $('#board'), opp = $('#opps .seat'), me = $('#seat0'), strip = b.querySelector('.strip');
+  if (!opp || !me) return;
+  const cs = getComputedStyle(b), H = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), W = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const hs = s => s.querySelector('.hands').offsetHeight;
+  const rest = (opp.offsetHeight - hs(opp)) + strip.offsetHeight + (me.offsetHeight - hs(me)) + 16;
+  // a hand w wide: 4px of padding each way, the drawing (100:130), its number (.24w, 22–40px, line 1.1)
+  const hh = w => 8 + 1.3 * (w - 4) + 1.1 * Math.min(40, Math.max(22, w * .24));
+  const gap = parseFloat(getComputedStyle(me.querySelector('.hands')).columnGap) || 24;
+  let lo = 54, hi = Math.max(lo, Math.min(176, (W - gap) / 2 - 6));
+  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (2 * hh(m) + rest <= H) lo = m; else hi = m; }
+  const w = Math.floor(lo), sc = $('#scrGame');
+  if (sc.style.getPropertyValue('--les-hw') !== w + 'px') { sc.style.setProperty('--les-hw', w + 'px'); lesTrack(420); }
+}
+// ----- the whole screen, every render -----
+function renderLes(){
+  const el = $('#lesBub');
+  if (!el) return;
+  const mode = !!G && lesMode() && $('#story').hidden;
+  const was = document.body.classList.contains('les-mode');
+  document.body.classList.toggle('les-mode', mode);
+  if (!mode) {
+    if (was) { lesSpotTo(null); $('#scrGame').style.removeProperty('--les-hw'); $('#lesClear').hidden = true; $('#lesTap').hidden = true; $('#lesOk').hidden = true; }
+    renderLesBubble();
+    return;
+  }
+  el.hidden = true; document.body.classList.remove('les-on');
+  const L = ui.les, st = ui.stage.st2, splash = !$('#splash').hidden;
+  // the bar at the top: the lesson, how far, skip
+  $('#lesNo').textContent = `LESSON ${lesNum(L.id)}・${st.place}`;
+  $('#lesName').textContent = L.L.name || st.theme;
+  const p = Math.min(1, L.step / L.n);
+  $('#lesFill').style.setProperty('--p', String(p));
+  $('#lesCnt').textContent = `${Math.min(L.step, L.n)}/${L.n}`;
+  $('#lesBar').classList.toggle('full', p >= 1);
+  const ticks = $('#lesTicks');
+  if (ticks.dataset.n !== String(L.n)) { ticks.dataset.n = String(L.n); ticks.innerHTML = Array.from({length: Math.max(0, L.n - 1)}, (_, i) => `<i style="left:${(i + 1) / L.n * 100}%"></i>`).join(''); }
+  if (L.cheerAt && L.barAt !== L.cheerAt) { L.barAt = L.cheerAt; const bar = $('#lesBar'); bar.classList.remove('pop'); void bar.offsetWidth; bar.classList.add('pop'); }
+  const sk = $('#lesSkip'), armed = L.skipArm > Date.now();
+  sk.textContent = armed ? 'もう一度でスキップ' : 'スキップ';
+  sk.classList.toggle('arm', armed);
+  sk.hidden = L.phase === 'clear';
+  $('#lesInfo').hidden = !(lesKnows('info') && abOn(G));
+  $('#lesInfo').classList.toggle('tut-hl', !!lesExpect() && lesExpect().kind === 'info');
+  // the window at the bottom (after the stage's title card)
+  $('#lesTalk').classList.toggle('wait', splash);
+  if (!splash) renderLesTalk();
+  const talk = !splash && !!lesExpect() && lesExpect().kind === 'talk';
+  $('#lesTap').hidden = !talk;
+  // the clear
+  const clr = $('#lesClear'), showClr = L.phase === 'clear' && !lesHolding() && !splash;
+  if (showClr && clr.hidden) {
+    clr.hidden = false;
+    const bd = L.L.badge || st.theme, bl = [...bd].length;
+    $('#lesClrBadge').textContent = bd;
+    $('#lesClrBadge').style.setProperty('--mf', bl <= 3 ? '' : bl === 4 ? '20px' : '16px');
+    $('#lesClrSub').textContent = `「${L.L.badge || st.theme}」を おぼえた！`;
+    $('#lesGo').textContent = G.over ? 'つぎへ' : '勝負スタート！';
+    const t = $('#lesClrT'); t.innerHTML = '';
+    [...'レッスンクリア！'].forEach((c, i) => { const s = document.createElement('span'); s.textContent = c; s.style.animationDelay = (.25 + i * .06) + 's'; t.append(s); });
+    clr.classList.remove('go'); void clr.offsetWidth; clr.classList.add('go');
+    sfx('lesclear');
+    setTimeout(() => { const r = $('#lesClrBadge').getBoundingClientRect(); dust(r.left + r.width / 2, r.top + r.height / 2, ['#ffd84d', '#fff6c4', '#ff9ec4', '#9fe0ff', '#b8e6a3'], 40, 190, 'star'); }, 520);
+    setTimeout(() => { if (!clr.hidden) $('#lesGo').focus({preventScroll: true}); }, 60);
+  } else if (!showClr) clr.hidden = true;
+  // the clear after its cheer (a cheer still to come: the 能力 sheet's closing brings it)
+  if (L.phase === 'clear' && !L.cheer && lesHolding() && !L.clrT) { L.clrT = setTimeout(() => { L.clrT = 0; if (ui.les === L) render(); }, Math.max(0, L.hold - Date.now()) + 30); }
+  // a choice panel just drawn: what to tap among its buttons
+  if (panel && G.turn === 0 && !G.over) { const d = lesDoText(), msg = $('#msg'); if (d && msg.textContent !== d) { msg.className = 'msg les-do'; lesDoPut(msg, d); } }
+  lesFit();
+  lesPlace();
+  lesTrack(380);
+}
+// a greeting-only place: the rival's line in a bubble over the board's middle strip (until my first move)
+function renderLesBubble(){
+  const el = $('#lesBub');
+  const L = ui.les, on = lesOn() && L.phase === 'done' && !G.over && !panel && ui.screen === 'game' && G.turn === 0;
+  const text = on ? L.say : '';
+  el.hidden = !text;
+  document.body.classList.toggle('les-on', !!text);
+  if (!text || unchanged(el, JSON.stringify([text, L.id]))) return;
+  el.innerHTML = `<span class="lb-face">${avatarHTML(stEnemy(ui.stage.st2))}</span><p class="lb-t"></p><button type="button" class="lb-x" data-les="close">OK</button>`;
+  el.querySelector('.lb-t').textContent = text;
+  el.querySelector('.lb-x').setAttribute('aria-label', 'とじる');
 }
 // ===== 練習相手 (a place with spar: 1-1): whatever I do, I win =====
 // Over every position of the plain game it works out where it can always keep me from losing (whatever I play), and it only
@@ -9630,35 +10152,6 @@ function sparPick(S, r, rng){
 function sparMove(){
   const st = ui.stage && ui.stage.st2;
   return st && st.spar && G ? sparPick(G, rules()) : null;
-}
-function lesSkip(){
-  if (!ui.les) return;
-  lsSet(lesKey(ui.les.id), '1');
-  ui.les.phase = 'off'; ui.les.cpu = null;
-  if (panel) panel = null;
-  sfx('tap'); render(); maybeCpu();
-}
-// the bubble over the board's middle strip: the rival's face and line (hidden while a choice panel is open)
-function renderLes(){
-  const el = $('#lesBub');
-  if (!el) return;
-  const L = ui.les, on = lesOn() && !G.over && !panel && ui.screen === 'game';
-  let text = '', btn = '';
-  if (on && L.phase === 'done' && G.turn === 0) { text = L.say; btn = 'close'; }
-  else if (on && G.turn === 1 && L.step > 0) { text = (L.L.steps[L.step - 1] || {}).wait || ''; btn = 'skip'; }
-  else if (on && L.phase === 'steps' && G.turn === 0) { text = L.L.steps[L.step].say; btn = 'skip'; }
-  el.hidden = !text;
-  document.body.classList.toggle('les-on', !!text);
-  // a step that needs a button under the board: on a phone too short for all of it, bring the button into view
-  const te = on && L.phase === 'steps' && G.turn === 0 ? L.L.steps[L.step].me : null, bt = te && ({split: '#shapeBtn', merge: '#shapeBtn', skill: '#skillBtn', info: '#abInfoBtn'})[te.kind];
-  if (bt && L.seenStep !== L.step) {
-    L.seenStep = L.step;
-    requestAnimationFrame(() => { const b = $(bt), r = b && b.getBoundingClientRect(); if (r && r.height && (r.bottom > innerHeight || r.top < 0)) b.scrollIntoView({block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth'}); });
-  }
-  if (!text || unchanged(el, JSON.stringify([text, btn, L.id]))) return;
-  el.innerHTML = `<span class="lb-face">${avatarHTML(stEnemy(ui.stage.st2))}</span><p class="lb-t"></p><button type="button" class="lb-x" data-les="${btn}">${btn === 'skip' ? 'スキップ' : 'OK'}</button>`;
-  el.querySelector('.lb-t').textContent = text;
-  el.querySelector('.lb-x').setAttribute('aria-label', btn === 'skip' ? 'レッスンをスキップして自由に戦う' : 'とじる');
 }
 // the boss's passives under their own names (the tower's おまもり underneath)
 const BOSS_OM = {
@@ -10314,8 +10807,10 @@ function renderSt2Info(st){
   const box = $('#st2Info'), got = st2Stars(st.id), open = st2Open(st), def = stage2Def(st), plan = stagePlan(def), d = st2Data(), paid = !!d.got[st.id], e = stEnemy(st);
   const go = $('#st2Go');
   go.disabled = !open;
-  go.innerHTML = ST_ART.go ? artImg(ST_ART.go, 'st2-go-img') + `<span>${open ? '対戦開始！' : 'まだ行けません'}</span>` : `<span>${open ? '対戦開始！' : 'まだ行けません'}</span>${open && got ? '<small>★をねらう</small>' : ''}`;
-  if (unchanged(box, JSON.stringify([st.id, got, open, !!plan, paid, d.mem[st.memo && st.memo.id] || 0, (net.profile || {}).owned && st.reward.items ? st.reward.items.map(it => !!net.profile.owned[it.id]) : 0]))) return;
+  // a lesson still to take there: the button says so (the rival teaches it)
+  const lesNew = open && !!(st.les && st.les.steps && !lesSeen(st)), goT = !open ? 'まだ行けません' : lesNew ? 'レッスン開始！' : '対戦開始！';
+  go.innerHTML = ST_ART.go ? artImg(ST_ART.go, 'st2-go-img') + `<span>${goT}</span>` : `<span>${goT}</span>${lesNew ? `<small>${esc(e.who)}が教えてくれる</small>` : open && got ? '<small>★をねらう</small>' : ''}`;
+  if (unchanged(box, JSON.stringify([st.id, got, open, !!plan, paid, lesNew, d.mem[st.memo && st.memo.id] || 0, (net.profile || {}).owned && st.reward.items ? st.reward.items.map(it => !!net.profile.owned[it.id]) : 0]))) return;
   const r = def.rule, odd = r.base !== 5 || r.overflow !== 'wrap' || !r.merge || !r.split;
   const limit = st.moves || (plan && plan.limit), stars = st.stars || (plan && plan.stars);
   const lent = st2LentText(st);
@@ -10331,7 +10826,7 @@ function renderSt2Info(st){
     .concat(st.join ? [`<span class="st2-it st2-join" title="${esc(e.who)}が仲間に">${avatarHTML(e)}<i>仲間</i></span>`] : []);
   box.innerHTML = `<div class="st2-h"><span class="st2-face">${avatarHTML(e)}</span><div class="st2-t"><b><small>${st.num}</small>${esc(st.place)}${st.boss ? '<i class="st2-boss">BOSS</i>' : ''}</b>`
     + `<span>vs ${esc(e.who)}（${levelLabel(def)}）</span></div><span class="st2-got" aria-label="★${got}">${'<i>★</i>'.repeat(got)}${'★'.repeat(3 - got)}</span></div>`
-    + `<div class="st2-tags">${st.theme ? `<span class="st2-theme">${esc(st.theme)}</span>` : ''}${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
+    + `<div class="st2-tags">${st.theme ? `<span class="st2-theme${lesNew ? ' les' : ''}">${lesNew ? 'レッスン：' : ''}${esc(st.theme)}</span>` : ''}${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
     + `<p class="st2-learn">${esc(open ? st.learn : `「${(st.i ? st.chapter.stages[st.i - 1] : st).place}」をクリアすると行けるようになります`)}</p>`
     + `<p class="st2-cond"><b>★</b>${conds.map(esc).join('<i>／</i>')}</p>`
     + `<div class="st2-rw"><b>${paid ? '初回報酬（受け取り済み）' : '初回報酬'}</b><span class="st2-rwl${paid ? ' paid' : ''}">${rw.join('')}</span></div>`;
@@ -10500,8 +10995,26 @@ function st2Back(sg, next){
     if (mm) { sfx('tap'); openMemSheet(mm.classList.contains('on') ? null : mm.dataset.memo); return; }
     if (e.target.closest('#memComp')) claimMemComp();
   });
-  // the lesson's bubble: skip the lesson, or put the last line away
+  // a greeting's bubble: put it away
   $('#lesBub').addEventListener('click', e => { const b = e.target.closest('[data-les]'); if (!b || !ui.les) return; if (b.dataset.les === 'skip') lesSkip(); else { ui.les.phase = 'off'; render(); } });
+  // the lesson's screen: back to the map, skip (twice), the 能力 sheet, read on (a tap anywhere, or the window), the clear
+  $('#lesBack').addEventListener('click', () => $('#exitBtn').click());
+  $('#lesSkip').addEventListener('click', lesSkip);
+  $('#lesInfo').addEventListener('click', () => openAbInfo(false));
+  $('#lesTap').addEventListener('click', lesNext);
+  $('#lesTalk').addEventListener('click', lesNext);
+  $('#lesGo').addEventListener('click', lesFinish);
+  // a tap that is not the lit one: the frame gives a shake (pointerdown: a disabled button gets no click)
+  $('#scrGame').addEventListener('pointerdown', e => {
+    if (!lesMode() || e.target.closest('#lesTop,#lesTalk,#lesTap,#lesClear')) return;
+    const te = lesExpect(), t = te && lesTarget(te);
+    if (t && !t.els.some(el => el && el.contains(e.target))) lesNudge();
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (!lesMode() || e.target.closest('input,textarea,select')) return;
+    if ((e.key === 'Enter' || e.key === ' ') && lesExpect() && lesExpect().kind === 'talk' && !e.target.closest('button:not(#lesTap)')) { e.preventDefault(); lesNext(); }
+  });
+  window.addEventListener('resize', () => { if (lesMode()) requestAnimationFrame(() => { lesFit(); lesTrack(300); }); });
   $('#stLoClose').addEventListener('click', () => { $('#stLoSheet').hidden = true; render(); });
   $('#stLoSheet').addEventListener('click', e => { if (e.target.id === 'stLoSheet') { $('#stLoSheet').hidden = true; render(); } });
   document.addEventListener('keydown', e => {
@@ -11123,6 +11636,8 @@ async function claimGuideDone(){
 
 // ===================== News =====================
 const NEWS = [
+  {id: 'n42', date: '2026-11-28', tag: 'アップデート', title: 'レッスンが、先生と一緒に学べる画面になりました',
+    body: 'わりばし学園のレッスン（各場所にはじめて挑戦するとき）を、専用の画面にしました。\n・下に先生のキャラと会話ウィンドウ、上にレッスン名と進み具合のバーが出ます。手も大きく表示されます\n・やることは1回に1つだけ。タップする場所が黄色く光って、白い指が教えてくれます（ほかの場所は少し暗くなります）\n・正しく操作すると「せいかい！」。最後まで進むと「レッスンクリア！」で、いつもの対戦画面にもどって勝負します\n・まだ習っていないボタンは、習うまでかくれています\n・「スキップ」は2回押すと、レッスンを飛ばして自由に戦えます'},
   {id: 'n41', date: '2026-11-28', tag: 'アップデート', title: 'ステージのマップが、学校を歩く冒険になりました',
     body: 'わりばし学園のマップを、一つの学校を歩いて冒険する画面にしました。\n・校門から昇降口、教室、職員室、図工室……体育館をぬけて、階段をのぼって屋上へ。場所ごとに景色が変わり、屋上に近づくと空が夕焼けになります\n・キャラクターが歩いたり、ひと休みしたりします。はじめてクリアすると、次の場所への道が光って鍵が外れます\n・マップは指についてくるように動き、離すと近くの場所でぴたっと止まります。矢印を続けて押してもなめらかに進みます\n・上のバーを小さくして、マップを大きく見られるようにしました。上の点をタップすると、その場所へ飛べます'},
   {id: 'n40', date: '2026-11-28', tag: 'アップデート', title: 'わりばし学園で、遊びながら作戦を覚えよう',
@@ -12722,7 +13237,7 @@ function abTheirs(){
   return all.some(x => x.id === id) ? id : pick(all.filter(x => x.id !== abMine())).id;
 }
 function maybeCpu(){
-  if (!$('#abInfo').hidden) return;
+  if (!$('#abInfo').hidden || lesBlocks()) return;
   if (net.on || !G || G.over || (settings.mode !== 'cpu' && !ui.boss && !ui.puzzle && !ui.stage) || G.turn !== 1 || ui.screen !== 'game') return;
   clearTimeout(cpuTimer);
   // binary: the table may still be computing; it calls maybeCpu() again when it is done
@@ -14239,7 +14754,7 @@ function showSplash(title, sub, cls){
   clearTimeout(ui.splashTimer);
   ui.splashTimer = setTimeout(hideSplash, SPLASH_MS);
 }
-function hideSplash(){ clearTimeout(ui.splashTimer); $('#splash').hidden = true; }
+function hideSplash(){ clearTimeout(ui.splashTimer); $('#splash').hidden = true; if (ui.les && G && ui.screen === 'game') renderLes(); }
 
 // ===================== Matchmaking =====================
 // A shared queue; whoever finds a partner makes the room and marks both entries in one transaction.
@@ -14550,6 +15065,7 @@ function render(){
   if (ui.loginShow && ui.screen === 'home' && $('#result').hidden && $('#splash').hidden) { const l = ui.loginShow; ui.loginShow = null; showLogin(l); }
   if (ui.screen === 'home') renderHome();
   if (ui.screen === 'game') renderGame();
+  else if (document.body.classList.contains('les-mode')) renderLes();   // left a lesson's screen (back to the map): its look goes too
   tick();
 }
 
@@ -15726,13 +16242,13 @@ function renderGame(){
   renderStrip(act, ms, nm);
 
   const stb = $('#stampBtn'), canStamp = stampsAllowed();
-  stb.hidden = !canStamp;
+  stb.hidden = !canStamp || lesMode();
   if (!canStamp) $('#stampPal').hidden = true;
   stb.setAttribute('aria-expanded', String(!$('#stampPal').hidden));
   if (!$('#stampPal').hidden) renderStampPal();
   cpuReact();
   const sb = $('#shapeBtn');
-  sb.hidden = !r.split && !r.merge;
+  sb.hidden = (!r.split && !r.merge) || (lesMode() && !lesKnows('shape'));
   const teS = tutExpect(), teShape = !!teS && (teS.kind === 'split' || teS.kind === 'merge');
   sb.disabled = !(act && ms.some(m => m.kind !== 'attack')) || (!!teS && !teShape);
   sb.classList.toggle('tut-hl', teShape && panel !== 'shape' && !sb.disabled);
@@ -15769,7 +16285,7 @@ function renderGame(){
 }
 
 function renderSkillBtn(act){
-  const b = $('#skillBtn'), on = abOn(G) && G.n === 2 && (!ui.boss || !!G.ab.fr);
+  const b = $('#skillBtn'), on = abOn(G) && G.n === 2 && (!ui.boss || !!G.ab.fr) && !(lesMode() && !lesKnows('skill'));
   b.hidden = !on;
   if (!on) return;
   const k = isHuman(G.turn) ? G.turn : 0, g = G.ab.g[k], sk = SKILLS[abSk(G, k)], opts = act && k === G.turn ? abOptions(G, rules()) : [];
@@ -15842,7 +16358,7 @@ function openAbInfo(first){
   $('#abInfo').hidden = false;
   $('#abInfoOk').focus();
 }
-function closeAbInfo(){ if ($('#abInfo').hidden) return; $('#abInfo').hidden = true; maybeCpu(); }
+function closeAbInfo(){ if ($('#abInfo').hidden) return; $('#abInfo').hidden = true; if (ui.les && ui.les.cheer) { lesCheerNow(); render(); } maybeCpu(); }
 // ===== Tutorial: the first ability battle, three guided steps (my moves are fixed, so are the CPU's first two) =====
 const TUT = [
   {h: 'ステップ1／3　ふつうのタッチ', t: '光っている自分の右手をタップして、次に相手の左手をタップ。タッチされた手は、タッチした手の本数だけ増えます', me: {kind: 'attack', from: 1, to: 0}, cpu: {from: 1, to: 1}},
@@ -16464,6 +16980,7 @@ function renderAbPick(){
 function renderStrip(act, ms, nm){
   const turn = $('#turn'), msg = $('#msg'), ev = $('#eval'), sp = $('#splits'), again = $('#again'), rw = $('#reward');
   turn.className = 'turn';
+  msg.className = 'msg';
   turn.style.color = '';
   // coins earned online: shown once the game is over for me and the coins are in
   const rk = net.on && G.seats && net.room ? `waribashi-rec:${net.code}:${net.room.createdAt}:${G.game}` : '';
@@ -16548,16 +17065,19 @@ function renderStrip(act, ms, nm){
   turn.classList.add('c' + G.turn);
   turn.style.color = (seatChalk(G.turn) || {}).color || '';
   turn.textContent = `${nm[G.turn]}の番`;
-  const te = tutExpect();
+  const te = tutExpect(), lesDo = lesDoText();
   let lesHint = '';
-  if (te && lesOn()) {
-    const s = ui.les.L.steps[ui.les.step];
-    turn.textContent = `レッスン ${ui.les.step + 1}/${ui.les.n}`; turn.classList.add('tut');
-    lesHint = s.hint || '';
-    msg.textContent = lesHint;
+  if (lesDo !== null) {   // my turn in a lesson: only what to tap now, under a finger (nothing while lines are read)
+    turn.textContent = '';
+    msg.textContent = '';
+    if (lesDo) { msg.classList.add('les-do'); lesDoPut(msg, lesDo); lesHint = lesDo; }
     ev.hidden = true;
     if (!panel) { sp.hidden = true; return; }
-  } else if (te) {
+  } else if (te && te.kind !== 'hold' && te.kind !== 'talk' && lesOn()) {
+    turn.textContent = `レッスン ${ui.les.step + 1}/${ui.les.n}`; turn.classList.add('tut');
+    ev.hidden = true;
+    if (!panel) { sp.hidden = true; return; }
+  } else if (te && !lesOn()) {
     const T = TUT[ui.tut.step];
     turn.textContent = T.h; turn.classList.add('tut');
     msg.textContent = panel === 'skill' ? '下に出てきた「相手の両手に+1」をタップ！' : T.t;
@@ -16588,7 +17108,7 @@ function renderStrip(act, ms, nm){
   else if (abOn(G) && sourceHand() === null && (G.log || []).length && G.log[G.log.length - 1].fr && G.log[G.log.length - 1].p === G.turn) msg.textContent = 'スキル発動！ このままつづけて、手を選んでください';
   else if (sourceHand() === null) msg.textContent = '使う手を選んでください';
   else msg.textContent = G.n > 2 ? 'タッチする相手の手を選んでください（だれでもOK）' : 'タッチする相手の手を選んでください';
-  if (lesHint) msg.textContent = lesHint;
+  if (lesHint) { msg.classList.add('les-do'); if (msg.textContent !== lesHint) lesDoPut(msg, lesHint); }
 
   if (hintsOn()) {
     const s = solver(), cur = stateIdx(G.turn), r = s.ready ? s.res[cur] : 0, d = s.ready ? s.dist[cur] : 0, who = nm[G.turn];
