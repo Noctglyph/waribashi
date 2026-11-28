@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="waribashi-version" content="11/28-5">
+<meta name="waribashi-version" content="11/28-7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="指の本数を足して、相手の両手を消したら勝ち。教室の手遊び「わりばし」をスマホで。">
 <meta property="og:title" content="わりばし対戦">
@@ -4459,7 +4459,46 @@ body.ui-pastel .story .st-box.narr .st-text{color:#6a5440}
 body.ui-pastel .story .st-box.me .st-text{color:#8a5200}
 body.ui-pastel .story .st-next{color:#d08a10}
 .story .st-text{word-break:auto-phrase}
+/* CPU対戦: nine personalities, three to a row */
+.hub-lv.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hub-lv.three button{min-width:0;padding:0 2px;font-size:14px;white-space:nowrap}
+@media (max-width:360px){.hub-lv.three button{font-size:12.5px;letter-spacing:-.03em}}
 /* ==== /stage2 ==== */
+/* ==== cpulab ==== */
+/* CPUラボ (developer only): a plain panel over the app */
+.cpulab-btn{position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:90;padding:6px 12px;border-radius:999px;border:1.5px solid #6a7a90;background:#1b2230;color:#cfe0ff;font:700 12px/1.3 ui-monospace,Menlo,monospace;cursor:pointer}
+.cpulab{position:fixed;inset:0;z-index:95;display:grid;place-items:start center;overflow-y:auto;overflow-x:hidden;padding:max(10px,env(safe-area-inset-top,0px)) 10px 24px;background:rgba(6,8,12,.72);color:#dfe6f2;font:13px/1.45 system-ui,-apple-system,"Hiragino Sans","Meiryo",sans-serif}
+.cpulab[hidden]{display:none}
+.lab-in{width:min(980px,100%);min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px;border-radius:12px;background:#141a24;border:1px solid #2c3648;box-shadow:0 20px 40px -10px rgba(0,0,0,.7)}
+.lab-h{display:flex;align-items:baseline;gap:10px}
+.lab-h b{font-size:17px}
+.lab-h small{opacity:.65;flex:1;min-width:0}
+.lab-x{border:0;background:#2a3446;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}
+.lab-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:10px}
+.lab-in>*{min-width:0}
+.cpulab fieldset{margin:0;padding:8px 10px 10px;border:1px solid #2c3648;border-radius:10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.cpulab legend{padding:0 6px;font-weight:800;color:#9fc8ff}
+.cpulab label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cpulab label[hidden]{display:none}
+.cpulab .lab-ck{white-space:normal}
+.cpulab input[type=number]{width:4.6em}
+.cpulab input[type=text]{width:12em}
+.cpulab input,.cpulab select{padding:3px 5px;border-radius:6px;border:1px solid #3a4660;background:#0d121a;color:#e8eef8;font:inherit}
+.lab-tier{min-width:6em;color:#ffd84d}
+.lab-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab-btns .btn{min-height:36px;padding:0 14px}
+.lab-prog{position:relative;height:22px;border-radius:999px;background:#0d121a;overflow:hidden;border:1px solid #2c3648}
+.lab-prog i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#3f7fe0,#7fb8ff)}
+.lab-prog span{position:relative;display:block;text-align:center;font-size:12px;line-height:20px}
+.lab-out h4{margin:10px 0 4px;font-size:14px;color:#9fc8ff}
+.lab-tw{overflow-x:auto}
+.lab-out table{border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:100%}
+.lab-out th,.lab-out td{padding:4px 8px;border-bottom:1px solid #243046;text-align:left;white-space:nowrap}
+.lab-out th small{display:block;font-weight:400;opacity:.6;font-size:10.5px}
+.lab-out td[style]{background:rgba(63,127,224,calc(var(--v) * .55))}
+.lab-out td.me{opacity:.4}
+.lab-sum,.lab-note{margin:6px 0;opacity:.85}
+/* ==== /cpulab ==== */
 /* ==== /pastel ==== */
 </style>
 </head>
@@ -4950,8 +4989,8 @@ body.ui-pastel .story .st-next{color:#d08a10}
         <button type="button" role="radio" data-lv="weak">よわい</button><button type="button" role="radio" data-lv="normal">ふつう</button><button type="button" role="radio" data-lv="strong">つよい</button><button type="button" role="radio" data-lv="expert">さいきょう</button>
       </div>
       <p class="note" id="hubCpuK" style="margin:0"></p>
-      <div class="hub-lv four" id="hubType" role="radiogroup" aria-label="CPUの性格">
-        <button type="button" role="radio" data-ty="auto">おまかせ</button><button type="button" role="radio" data-ty="atk">攻撃型</button><button type="button" role="radio" data-ty="def">防御型</button><button type="button" role="radio" data-ty="brain">頭脳型</button><button type="button" role="radio" data-ty="skill">能力型</button><button type="button" role="radio" data-ty="wild">変則型</button><button type="button" role="radio" data-ty="comeback">逆転型</button>
+      <div class="hub-lv three" id="hubType" role="radiogroup" aria-label="CPUの性格">
+        <button type="button" role="radio" data-ty="auto">おまかせ</button><button type="button" role="radio" data-ty="atk">攻撃型</button><button type="button" role="radio" data-ty="def">防御型</button><button type="button" role="radio" data-ty="shape">分身合成型</button><button type="button" role="radio" data-ty="skill">能力型</button><button type="button" role="radio" data-ty="balance">バランス型</button><button type="button" role="radio" data-ty="brain">頭脳型</button><button type="button" role="radio" data-ty="wild">変則型</button><button type="button" role="radio" data-ty="comeback">逆転型</button>
       </div>
       <p class="note" id="hubTypeK" style="margin:0"></p>
       <div class="lobox" id="hubCpu"></div>
@@ -5015,8 +5054,10 @@ body.ui-pastel .story .st-next{color:#d08a10}
             <label><input type="radio" name="cpuType" value="auto" id="cpuType-auto"><span>おまかせ</span></label>
             <label><input type="radio" name="cpuType" value="atk" id="cpuType-atk"><span>攻撃型</span></label>
             <label><input type="radio" name="cpuType" value="def" id="cpuType-def"><span>防御型</span></label>
-            <label><input type="radio" name="cpuType" value="brain" id="cpuType-brain"><span>頭脳型</span></label>
+            <label><input type="radio" name="cpuType" value="shape" id="cpuType-shape"><span>分身合成型</span></label>
             <label><input type="radio" name="cpuType" value="skill" id="cpuType-skill"><span>能力型</span></label>
+            <label><input type="radio" name="cpuType" value="balance" id="cpuType-balance"><span>バランス型</span></label>
+            <label><input type="radio" name="cpuType" value="brain" id="cpuType-brain"><span>頭脳型</span></label>
             <label><input type="radio" name="cpuType" value="wild" id="cpuType-wild"><span>変則型</span></label>
             <label><input type="radio" name="cpuType" value="comeback" id="cpuType-comeback"><span>逆転型</span></label>
           </div>
@@ -5959,7 +6000,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const KEY = 'waribashi-settings-v2';
 const NAME_KEY = 'waribashi-name';
-const OPTIONS = {mode:['cpu','2p'], level:['weak','normal','strong','expert'], cpuType:['auto','atk','def','brain','skill','wild','comeback'], first:['0','1'], count:['normal','binary'], overflow:['wrap','die'], split:['on','off'], merge:['on','off'], hints:['off','on'], ability:['off','on']};
+const OPTIONS = {mode:['cpu','2p'], level:['weak','normal','strong','expert'], cpuType:['auto','atk','def','shape','skill','balance','brain','wild','comeback'], first:['0','1'], count:['normal','binary'], overflow:['wrap','die'], split:['on','off'], merge:['on','off'], hints:['off','on'], ability:['off','on']};
 const DEFAULTS = {mode:'cpu', level:'normal', cpuType:'auto', first:'0', count:'normal', overflow:'wrap', split:'on', merge:'on', hints:'off', ability:'off'};
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -6467,7 +6508,7 @@ const SPLASH_MS = 2600;
 const QUEUE_FRESH = 15000, HEARTBEAT_MS = 5000, RESCAN_MS = 2500, JOIN_WAIT = 12000;
 const ELO_K = 32, BASE_RATE = 1500;
 
-const APP_VERSION = '11/28-5';
+const APP_VERSION = '11/28-7';
 // ----- New version: the page's <head> carries its version (build.py writes it). Now and then, and whenever the app comes
 // back to the front, read the head of the live page; if its version differs, offer a reload. ?debug&vfast checks every few seconds.
 const VER_FAST = (() => { try { const q = new URLSearchParams(location.search); return q.has('debug') && q.has('vfast'); } catch(e) { return false; } })();
@@ -8642,7 +8683,7 @@ function stageLevel(c, n){
   if (c <= 3) return n <= 3 ? {level: 'weak'} : n <= 7 ? {level: 'normal', skill: .5} : n <= 9 ? {level: 'strong', dr: n === 8 ? [3, 5] : [5, 7]} : {level: 'strong', dr: [5, 9]};
   return n <= 3 ? {level: 'weak'} : n <= 6 ? {level: 'normal'} : {level: 'strong'};
 }
-const levelLabel = st => st.boss ? 'ボス' : STAGE_LEVEL[st.level];
+const levelLabel = st => st.boss ? 'ボス' : st.cpuLv ? cpuTier(st.cpuLv) : STAGE_LEVEL[st.level];
 // A winning start for me, the same on every device (seeded by the stage id).
 // At most one hand already gone, so the start still looks like a game. null when the rule has no such win (e.g. no merging, or a real handicap with the CPU to move).
 function pickStart(st){
@@ -8766,6 +8807,8 @@ function rgNext(run){
 }
 const rgPlace = (run, f, i) => rgMap(run.seed).floors[f - 1][i];
 // The rival at place i of floor f (the same every time).
+// the tower's personalities: the six it has always had, in their old order (a run in progress keeps its rivals)
+const RG_TYPE_IDS = ['atk', 'def', 'brain', 'skill', 'wild', 'comeback'];
 function rgEnemy(seed, f, i, k){
   i = i || 0; k = k || (rgMap(seed).floors[f - 1][i] || {}).k || 'normal';
   const rnd = seeded(hashStr(`rg|${seed}|${f}|${i}`)), pk = a => a[Math.floor(rnd() * a.length)], boss = k === 'boss', strong = k === 'strong';
@@ -8774,7 +8817,7 @@ function rgEnemy(seed, f, i, k){
   const c = f === RG_FLOORS && boss ? 'dragon' : boss ? pk(all.filter(y => y.kind === 'boss' && !LEGENDS[y.id] && CHAR_SKILL[y.id]).map(y => y.id))
     : pk(all.filter(y => y.kind !== 'boss' && CHAR_SKILL[y.id]).map(y => y.id));
   const who = all.find(y => y.id === c) || {name: abCharName(c), c: '#9fe0ff'};
-  const type = pk(CPU_TYPE_IDS), sk = CHAR_SKILL[c] || 'kazoe';
+  const type = pk(RG_TYPE_IDS), sk = CHAR_SKILL[c] || 'kazoe';
   // chalks: abilities first (matching the skill and the personality more often higher up), then a chalk of the floor's rarity
   const abs = Object.keys(CHALK_AB), want = [...(RG_SYN[sk] || []), ...(CPU_CHALK_PREF[type] || [])].filter(a => CHALK_AB[a]), kk = ['auto', 'auto'];
   const pool = CHALKS.filter(y => y.color && chalkAb(y.id) && !y.season && !y.event);
@@ -9543,10 +9586,14 @@ const ST_ART = {
 // Chapter 1 is the adventure that teaches the game: early places the moves, the middle the abilities, the end real battles.
 // A place:
 //   id (fixed), place, x/y on the map (y: the floor it stands on), theme (what it teaches, one word), learn (the map card's line)
-//   enemy (a story character), level (weak / normal / strong), type (the CPU's personality: CPU_TYPES)
+//   enemy (a story character: the rival, and its character for skills)
+//   cpu: the rival's thinking — {lv: the difficulty 1–100 (shown as 超かんたん…最強), type: its personality (CPU_TYPES),
+//        c: another character for its skill, k: [left, right] its chalks (else nk of them, picked once for the place),
+//        over: settings of the difficulty to replace (CPU_CURVE names: noise, spare, depth…)}
 //   ab: 'off' none / 'skill' character skills / 'full' skills and chalk abilities; nk: how many chalks the rival brings
 //   my: a loadout lent for this place {c: character, k: [left, right chalks]} (null = my own)
-//   start: [[mine], [his]] (null = 1·1 against 1·1); g: the gauges at the start [mine, his]; om: [[mine], [his]] passives
+//   start: [[mine], [his]] (null = 1·1 against 1·1); g: the gauges at the start [mine, his]; om: [[mine], [his]] passives (a boss's)
+//   rule: the place's own rules (base, overflow, split, merge) over the usual ones
 //   stars: the ★ conditions ({t: 'moves', n} | {t: 'nolose'}); the first ★ is winning
 //   les: the lesson on the first try (its own screen; the rival is the teacher, talking at the bottom):
 //        name (the lesson's title), badge (what it teaches, on the clear), intro (lines read before the first step),
@@ -9594,7 +9641,7 @@ const ST_CHAPTERS = [
     comp: {title: 'tgakuen', jewels: 100},
     stages: [
       // ---------- 序盤: the moves ----------
-      {id: 'gk_gate', place: '校門', x: 0, y: 0, theme: 'タッチ', enemy: 'iincho', level: 'weak', type: 'def', ab: 'off', spar: true, start: [[1, 1], [1, 1]],
+      {id: 'gk_gate', place: '校門', x: 0, y: 0, theme: 'タッチ', enemy: 'iincho', cpu: {lv: 1, type: 'def'}, ab: 'off', spar: true, start: [[1, 1], [1, 1]],
         learn: 'タッチで相手の指を増やす。ちょうど5本になった手は消える。相手の両手を消したら勝ち！',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
         les: {name: 'タッチしてみよう', badge: 'タッチ',
@@ -9605,7 +9652,7 @@ const ST_CHAPTERS = [
           done: '相手の手を両方消したら勝ち！ ここからは自由に勝負してみて。'},
         reward: {coins: 50, jewels: 30},
         memo: {id: 'mm_gate', name: '入学の日の写真', art: null, ep: 'ちょっと緊張した顔で写っている、入学式の日の一枚。うしろで委員長がこっそりピースしている。', cond: {t: 'moves', n: 10}}},
-      {id: 'gk_1_1', place: '1年1組', x: 990, y: 0, theme: '分身', enemy: 'iincho', level: 'weak', type: 'def', ab: 'off', start: [[0, 2], [0, 1]],
+      {id: 'gk_1_1', place: '1年1組', x: 990, y: 0, theme: '分身', enemy: 'iincho', cpu: {lv: 2, type: 'def'}, ab: 'off', start: [[0, 2], [0, 1]],
         learn: '片手が0本になっても「分身」で指を左右に分け直せる。両手がそろえば攻め方が増える',
         stars: [{t: 'moves', n: 12}, {t: 'nolose'}],
         les: {name: '分身で分けなおそう', badge: '分身',
@@ -9615,7 +9662,7 @@ const ST_CHAPTERS = [
           done: '両手がそろうと、攻め方がふえるの。さあ、勝負よ！'},
         reward: {coins: 60, jewels: 30, items: [{kind: 'stamp', id: 'st_ikuzo'}]}, join: 'iincho',
         memo: {id: 'mm_1_1', name: '委員長のメガネふき', art: null, ep: '「指のくもりは心のくもり！」が口ぐせの委員長が、いつも持ち歩いているメガネふき。', cond: {t: 'split', n: 2}}},
-      {id: 'gk_1_2', place: '1年2組', x: 1450, y: 0, theme: '合成', enemy: 'barabara', level: 'weak', type: 'wild', ab: 'off', start: [[1, 2], [0, 1]],
+      {id: 'gk_1_2', place: '1年2組', x: 1450, y: 0, theme: '合成', enemy: 'barabara', cpu: {lv: 3, type: 'shape'}, ab: 'off', start: [[1, 2], [0, 1]],
         learn: '「合成」で両手の指をひとつにまとめる。大きな数を作って、一気にとどめ！',
         stars: [{t: 'moves', n: 3}, {t: 'nolose'}],
         les: {name: '合成でまとめよう', badge: '合成',
@@ -9626,7 +9673,7 @@ const ST_CHAPTERS = [
           done: 'まとめると、大きな数が作れるんだ。まいった！'},
         reward: {coins: 60, jewels: 30},
         memo: {id: 'mm_1_2', name: '落書きだらけのノート', art: null, ep: 'ばらばらくんのノート。ページごとに字の大きさがバラバラだけど、最後のページにだけ「まとめ」と大きく書いてある。', cond: {t: 'merge', n: 1}}},
-      {id: 'gk_2_1', place: '2年1組', x: 1910, y: 0, theme: '先を読む', enemy: 'bancho', level: 'weak', type: 'atk', ab: 'off', start: [[2, 4], [1, 1]],
+      {id: 'gk_2_1', place: '2年1組', x: 1910, y: 0, theme: '先を読む', enemy: 'bancho', cpu: {lv: 4, type: 'atk'}, ab: 'off', start: [[2, 4], [1, 1]],
         learn: '消せる手があっても、すぐ消すのが正解とはかぎらない。相手の次の番を読もう',
         stars: [{t: 'moves', n: 16}, {t: 'nolose'}],
         les: {name: '先を読もう', badge: '先読み',
@@ -9637,7 +9684,7 @@ const ST_CHAPTERS = [
         reward: {coins: 80, jewels: 30},
         memo: {id: 'mm_2_1', name: '番長の学ラン', art: null, ep: '番長がいつも肩にかけている学ラン。内ポケットに「1手先じゃねえ、3手先を見ろ」と書いてある。', cond: {t: 'nolose'}}},
       // ---------- 中盤: the abilities ----------
-      {id: 'gk_staff', place: '職員室', x: 2710, y: 0, theme: 'キャラスキル', enemy: 'katabutsu', level: 'weak', type: 'def', ab: 'skill', my: {c: 'waribo', k: ['auto', 'auto']}, g: [3, 0], start: [[1, 3], [1, 3]],
+      {id: 'gk_staff', place: '職員室', x: 2710, y: 0, theme: 'キャラスキル', enemy: 'katabutsu', cpu: {lv: 5, type: 'def'}, ab: 'skill', my: {c: 'waribo', k: ['auto', 'auto']}, g: [3, 0], start: [[1, 3], [1, 3]],
         learn: 'ゲージが3たまるとキャラのスキルが使える。スキルを使っても自分の番はつづく',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
         les: {name: 'スキルを使おう', badge: 'スキル',
@@ -9648,7 +9695,7 @@ const ST_CHAPTERS = [
           done: 'ゲージはまた3ターンでたまります。わたしの「ガード」にも気をつけなさい。'},
         reward: {coins: 80, jewels: 30, items: [{kind: 'stamp', id: 'st_majime'}]}, join: 'katabutsu',
         memo: {id: 'mm_staff', name: '先生の赤ペン', art: null, ep: 'かたぶつ先生の採点用の赤ペン。キャップに小さく「かぞえなおし、よし！」と書いてある。', cond: {t: 'skill', n: 2}}},
-      {id: 'gk_art', place: '図工室', x: 3170, y: 0, theme: 'チョーク能力', enemy: 'barabara', level: 'weak', type: 'wild', ab: 'full', nk: 0, my: {c: 'waribo', k: ['fire', 'auto']}, start: [[3, 2], [1, 1]],
+      {id: 'gk_art', place: '図工室', x: 3170, y: 0, theme: 'チョーク能力', enemy: 'barabara', cpu: {lv: 6, type: 'shape'}, ab: 'full', nk: 0, my: {c: 'waribo', k: ['fire', 'auto']}, start: [[3, 2], [1, 1]],
         learn: 'チョークには能力がある。「ほのお」の手でタッチすると、1本多く足せる',
         stars: [{t: 'moves', n: 12}, {t: 'nolose'}],
         les: {name: 'チョークの能力', badge: 'ほのお',
@@ -9658,7 +9705,7 @@ const ST_CHAPTERS = [
           done: 'チョークの能力は、手の上のマークでわかるよ。あと2回使える！'},
         reward: {coins: 80, jewels: 30, items: [{kind: 'stamp', id: 'st_barabara'}]}, join: 'barabara',
         memo: {id: 'mm_art', name: 'ねんど細工のわりばし', art: null, ep: 'ばらばらくんが図工の時間に作った、ねんどのわりばし。なぜか指が5本ついている。', cond: {t: 'fx', a: 'fire', ko: 1, n: 2}}},
-      {id: 'gk_music', place: '音楽室', x: 3630, y: 0, theme: '条件つきの能力', enemy: 'tokei', level: 'weak', type: 'brain', ab: 'full', nk: 0, my: {c: 'waribo', k: ['auto', 'onpu']}, start: [[1, 2], [1, 1]],
+      {id: 'gk_music', place: '音楽室', x: 3630, y: 0, theme: '条件つきの能力', enemy: 'tokei', cpu: {lv: 7, type: 'balance'}, ab: 'full', nk: 0, my: {c: 'waribo', k: ['auto', 'onpu']}, start: [[1, 2], [1, 1]],
         learn: '条件がそろうと発動するチョークもある。「リズム」は、前の番とちがう手でタッチすると1本多く足す',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
         les: {name: 'リズムを使おう', badge: 'リズム',
@@ -9669,7 +9716,7 @@ const ST_CHAPTERS = [
           done: '条件がそろったチョークは光ります。よく見て使いなさい。'},
         reward: {coins: 80, jewels: 30, items: [{kind: 'stamp', id: 'st_saitan'}]}, join: 'tokei',
         memo: {id: 'mm_music', name: 'メトロノーム', art: null, ep: '音楽室のメトロノーム。とけい先生が「わたしより正確だ」と認めた、ただひとつの道具。', cond: {t: 'fx', a: 'rhythm', n: 2}}},
-      {id: 'gk_sci', place: '理科室', x: 4090, y: 0, theme: '守りの能力', enemy: 'pipo', level: 'weak', type: 'skill', ab: 'full', nk: 0, my: {c: 'waribo', k: ['cream', 'auto']}, start: [[3, 1], [1, 1]],
+      {id: 'gk_sci', place: '理科室', x: 4090, y: 0, theme: '守りの能力', enemy: 'pipo', cpu: {lv: 8, type: 'skill'}, ab: 'full', nk: 0, my: {c: 'waribo', k: ['cream', 'auto']}, start: [[3, 1], [1, 1]],
         learn: '守りの能力もある。「はなびら」の手は、タッチされても足される本数が半分（切り上げ）になる',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
         les: {name: '守りの能力', badge: 'はなびら',
@@ -9679,7 +9726,7 @@ const ST_CHAPTERS = [
           done: 'あれれ？ はなびらで、1本しかふえなかったピポ！'},
         reward: {coins: 80, jewels: 30, items: [{kind: 'stamp', id: 'st_pipo'}]}, join: 'pipo',
         memo: {id: 'mm_sci', name: 'ふしぎな隕石', art: null, ep: '理科室のたなにある、ピポ星人が「ふるさとの石ピポ」と言いはる隕石。さわるとちょっとあたたかい。', cond: {t: 'nolose'}}},
-      {id: 'gk_lib', place: '図書室', x: 4550, y: 0, theme: 'ゲージをためる', enemy: 'robo', level: 'weak', type: 'brain', ab: 'full', nk: 0, my: {c: 'waribo', k: ['gold', 'auto']}, start: [[1, 1], [1, 1]],
+      {id: 'gk_lib', place: '図書室', x: 4550, y: 0, theme: 'ゲージをためる', enemy: 'robo', cpu: {lv: 9, type: 'skill'}, ab: 'full', nk: 0, my: {c: 'waribo', k: ['gold', 'auto']}, start: [[1, 1], [1, 1]],
         learn: 'ゲージは自分の番ごとに1たまる。「ほうせき」の手でタッチすると、さらに+1。スキルが早く使える',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
         les: {name: 'ゲージをためよう', badge: 'ほうせき',
@@ -9690,7 +9737,7 @@ const ST_CHAPTERS = [
           done: 'スキルのあともあなたの番です。どんどん使ってください。ピピッ。'},
         reward: {coins: 120, jewels: 30, items: [{kind: 'stamp', id: 'st_zero1'}]}, join: 'robo',
         memo: {id: 'mm_lib', name: 'ハンコだらけの貸し出しカード', art: null, ep: '図書室の貸し出しカード。ハンコが3つたまるたびに、ロボ先生が「ピピッ、充電完了」と言う。', cond: {t: 'skill', n: 3}}},
-      {id: 'gk_nurse', place: '保健室', x: 5010, y: 0, theme: '相手を知る', enemy: 'girigiri', level: 'weak', type: 'comeback', ab: 'full', nk: 0, my: {c: 'waribo', k: ['fire', 'cream']}, start: [[1, 1], [1, 1]],
+      {id: 'gk_nurse', place: '保健室', x: 5010, y: 0, theme: '相手を知る', enemy: 'girigiri', cpu: {lv: 10, type: 'comeback'}, ab: 'full', nk: 0, my: {c: 'waribo', k: ['fire', 'cream']}, start: [[1, 1], [1, 1]],
         learn: '上の「能力」ボタンで、相手のスキルとチョークが見られる。ふっかつしてくる相手に注意',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
         les: {name: '相手の能力を見よう', badge: '能力チェック',
@@ -9700,7 +9747,7 @@ const ST_CHAPTERS = [
           done: 'わたしのスキルは「ふっかつ」。消えた手を1回だけもどせるの。'},
         reward: {coins: 120, jewels: 30, items: [{kind: 'stamp', id: 'st_girigiri'}]}, join: 'girigiri',
         memo: {id: 'mm_nurse', name: 'ばんそうこう', art: null, ep: 'ぎりぎりさんがいつもひざに貼っているばんそうこう。「ころんでも、何度でも起き上がるのがわたし」。', cond: {t: 'revived'}}},
-      {id: 'gk_home', place: '家庭科室', x: 5470, y: 0, theme: '組み合わせ', enemy: 'iincho', level: 'weak', type: 'def', ab: 'full', nk: 0, my: {c: 'waribo', k: ['auto', 'kizuna']}, g: [3, 0], start: [[2, 2], [1, 1]],
+      {id: 'gk_home', place: '家庭科室', x: 5470, y: 0, theme: '組み合わせ', enemy: 'iincho', cpu: {lv: 11, type: 'def'}, ab: 'full', nk: 0, my: {c: 'waribo', k: ['auto', 'kizuna']}, g: [3, 0], start: [[2, 2], [1, 1]],
         learn: 'スキルとチョークは組み合わせられる。「連携」は、スキルを使った直後のタッチで1本多く足す',
         stars: [{t: 'moves', n: 14}, {t: 'nolose'}],
         les: {name: '組み合わせ技', badge: '連携',
@@ -9712,23 +9759,23 @@ const ST_CHAPTERS = [
         reward: {coins: 120, jewels: 30},
         memo: {id: 'mm_home', name: '手作りクッキー', art: null, ep: '家庭科の実習で委員長が焼いたクッキー。形はバラバラだけど、味はばっちり。', cond: {t: 'fx', a: 'renkei', ko: 1, n: 2}}},
       // ---------- 終盤: real battles, my own loadout ----------
-      {id: 'gk_lunch', place: '給食室', x: 5930, y: 0, theme: '自分の編成', enemy: 'pipo', level: 'weak', type: 'skill', ab: 'full', nk: 1,
+      {id: 'gk_lunch', place: '給食室', x: 5930, y: 0, theme: '自分の編成', enemy: 'pipo', cpu: {lv: 12, type: 'skill'}, ab: 'full', nk: 1,
         learn: 'ここからは自分の編成で戦う。地図の「編成」でキャラとチョークを選ぼう',
         stars: [{t: 'moves', n: 16}, {t: 'nolose'}],
         les: {hi: 'ここからは、自分のキャラとチョークで勝負ピポ！ 地図の「編成」で入れかえられるピポ。いただきますピポ！'},
         reward: {coins: 120, jewels: 30},
         memo: {id: 'mm_lunch', name: '特製あげパン', art: null, ep: '給食室の特製あげパン。月に一度の早い者勝ちで、ピポ星人はいつも3つ食べている。', cond: {t: 'nolose'}}},
-      {id: 'gk_gym', place: '体育館', x: 6920, y: 0, theme: '実戦', enemy: 'bancho', level: 'weak', type: 'atk', ab: 'full', nk: 1,
-        learn: '実戦！ 番長は攻めが得意。消されないように守りながら、すきをねらおう',
+      {id: 'gk_gym', place: '体育館', x: 6920, y: 0, theme: '実戦', enemy: 'bancho', cpu: {lv: 13, type: 'atk'}, ab: 'full', nk: 0, g: [2, 0],
+        learn: '実戦！ 番長の「れんだ」は同じ手に2回タッチ。ゲージ2からスタートだから、スキルで先手を取ろう',
         stars: [{t: 'moves', n: 18}, {t: 'nolose'}],
         reward: {coins: 120, jewels: 30, items: [{kind: 'stamp', id: 'st_hande'}]}, join: 'bancho',
         memo: {id: 'mm_gym', name: 'すり切れたボール', art: null, ep: '体育館のすみに転がっていたボール。番長が毎朝ひとりで練習している証拠。', cond: {t: 'moves', n: 14}}},
-      {id: 'gk_head', place: '校長室', x: 7830, y: 0, theme: '実戦', enemy: 'katabutsu', level: 'normal', type: 'brain', ab: 'full', nk: 1,
+      {id: 'gk_head', place: '校長室', x: 7830, y: 0, theme: '実戦', enemy: 'katabutsu', cpu: {lv: 15, type: 'balance'}, ab: 'full', nk: 1,
         learn: '実戦！ スキル、チョーク、分身と合成。ここまで覚えたことを全部使おう',
         stars: [{t: 'moves', n: 18}, {t: 'nolose'}],
         reward: {coins: 120, jewels: 30},
         memo: {id: 'mm_head', name: '歴代校長の肖像', art: null, ep: '校長室にずらりと並ぶ肖像画。よく見ると、全員わりばしのポーズで写っている。', cond: {t: 'nolose'}}},
-      {id: 'gk_roof', place: '屋上', x: 9000, y: -820, theme: 'ボス戦', enemy: 'king', level: 'normal', type: 'skill', ab: 'full', nk: 2, boss: true, om: [[], ['kagami', 'fushicho']],
+      {id: 'gk_roof', place: '屋上', x: 9000, y: -820, theme: 'ボス戦', enemy: 'king', cpu: {lv: 18, type: 'skill'}, ab: 'full', nk: 1, boss: true, om: [[], ['kagami', 'fushicho']],
         learn: '学園の頂点、黒板の王。最初のタッチをはね返す「王のマント」と、一度だけよみがえる「不死身の王冠」を持つ',
         stars: [{t: 'moves', n: 22}, {t: 'nolose'}],
         reward: {coins: 200, jewels: 80, items: [{kind: 'stamp', id: 'st_saikyo'}]}, join: 'king',
@@ -9786,10 +9833,13 @@ const st2LentText = st => !st.my ? '' : [abCharName(st.my.c)].concat((st.my.k ||
 function stage2Def(st){
   const e = stEnemy(st), ch = Object.assign({}, e, {name: st.place, handicap: !!st.handicap, limit: !!st.limit, loose: st.limit === 'loose', alien: false, mix: false});
   const rule = Object.assign({base: 5, overflow: 'wrap', split: true, merge: true}, st.rule || {});
-  const nk = st.ab !== 'full' ? 0 : st.nk !== undefined ? st.nk : st.level === 'weak' ? 0 : st.level === 'normal' ? 1 : 2;
-  return {id: st.id, num: st.num, st2: st, c: st.ci + 1, n: st.i + 1, ch, rule, level: st.level, cpuType: st.type || 'brain', boss: !!st.boss, first: st.first || 0,
+  // the rival's thinking (a place from before the difficulty scale: its level's point on it)
+  const cp = st.cpu || {}, lv = cp.lv !== undefined ? cp.lv : CPU_LEGACY[st.level] || 40;
+  const nk = st.ab !== 'full' ? 0 : st.nk !== undefined ? st.nk : lv <= 25 ? 0 : lv <= 45 ? 1 : 2;
+  return {id: st.id, num: st.num, st2: st, c: st.ci + 1, n: st.i + 1, ch, rule, level: st.level || (lv <= 25 ? 'weak' : lv <= 45 ? 'normal' : 'strong'),
+    cpuLv: lv, cpuType: cp.type || st.type || 'balance', cpuOver: cp.over || null, boss: !!st.boss, first: st.first || 0,
     dr: st.dr || null, fixed: st.start || null, skill: st.skill || 0, open: false, coins: st.reward.coins,
-    abc: st.ab === 'off' ? null : e.id, abMode: st.ab, abk: st.ab === 'full' && nk ? abSeedChalks('stage2|' + st.id, nk) : ['auto', 'auto'],
+    abc: st.ab === 'off' ? null : cp.c || e.id, abMode: st.ab, abk: st.ab === 'full' ? (cp.k ? [...cp.k] : nk ? abSeedChalks('stage2|' + st.id, nk) : ['auto', 'auto']) : ['auto', 'auto'],
     myC: st.my ? st.my.c : null, myK: st.my ? [...st.my.k] : null, g0: st.g || null, om: st.om || null};
 }
 // The game at its start (no screen): the hands, the abilities, a lent loadout, the gauges and the boss's passives.
@@ -11117,6 +11167,278 @@ function st2Back(sg, next){
   window.addEventListener('resize', () => { if (ui.screen === 'stage') requestAnimationFrame(() => { st2Layout(); st2Apply(); }); });
 })();
 // ==== /stage2 js ====
+// ==== cpulab js ====
+// ===================== CPUラボ（開発者専用）: CPU against CPU, many games, no screen =====================
+// The games are the real ones: initState / abInit / step / legalMoves / abOptions, the CPU is cpuThink — nothing written
+// for the simulation alone. Nothing outside the simulated games is touched (no G, no profile, no coins, no records).
+// Opened with ?debug&cpulab (a button at the bottom left). Tests call window.__wb.cpuLab(cfg) / cpuLabSweep(cfg).
+//
+// cfg: {games, seed, maxPly, scale (how much of each difficulty's thinking: nodes, the clock is off so a seed replays),
+//   swap (A and B take turns to move first), ab (an ability battle), start: [[A left, A right], [B left, B right]] | null,
+//   rule: {base, overflow, split, merge} | null, norep (no draw by repetition: as on the stage map),
+//   a: {lv, type, c, k: [left, right], g, rand}, b: {…}}   rand: a new character and chalks each game (for the per-character
+//   and per-chalk tables)
+const LAB_RULE = {base: 5, overflow: 'wrap', split: true, merge: true};
+// one chalk for each ability (the one with the most uses), and the characters that have a skill
+function labPools(){
+  const abChalk = {};
+  for (const c of CHALKS) { const a = chalkAb(c.id); if (a && (!abChalk[a] || chalkUses(c.id) > chalkUses(abChalk[a]))) abChalk[a] = c.id; }
+  return {chars: charaList().filter(c => CHAR_SKILL[c.id]).map(c => c.id), chalks: Object.values(abChalk)};
+}
+function labLoadout(side, ab, rng, pools){
+  if (!ab) return {c: null, k: ['auto', 'auto']};
+  if (!side.rand) return {c: side.c || 'waribo', k: [...(side.k || ['auto', 'auto'])]};
+  const pk = l => l[Math.floor(rng() * l.length)];
+  return {c: pk(pools.chars), k: [pk(pools.chalks), pk(pools.chalks)]};
+}
+const labNew = () => ({wins: 0, firstWins: 0, firstGames: 0, ms: 0, moves: 0, maxMs: 0, skill: 0, split: 0, merge: 0, attack: 0, fx: {}});
+// one game; returns its record
+function labGame(cfg, g, pools){
+  const rng = seeded(hashStr(`lab|${cfg.seed}|${g}`)), r = cfg.rule || LAB_RULE, ab = !!cfg.ab;
+  const first = cfg.swap === false ? 0 : g % 2;
+  let S = initState({n: 2, first});
+  if (cfg.start) S.hands = [[...cfg.start[0]], [...cfg.start[1]]];
+  const lo = [labLoadout(cfg.a, ab, rng, pools), labLoadout(cfg.b, ab, rng, pools)];
+  if (ab) {
+    S.ab = abInit(lo[0].c, lo[1].c, first, lo[0].k, lo[1].k);
+    for (const [p, side] of [[0, cfg.a], [1, cfg.b]]) if (side.g !== undefined && side.g !== null && side.g !== '') S.ab.g[p] = Math.max(0, Math.min(AB_MAX, +side.g));
+  }
+  if (cfg.norep) { S.norep = true; S.repLim = 8; }
+  S.seen = {[posKeyOf(S)]: 1};
+  const rec = {g, first, winner: -1, plies: 0, loop: false, maxRep: 1, lo, side: [labNew(), labNew()]};
+  const sides = [cfg.a, cfg.b];
+  while (!S.over && S.ply < (cfg.maxPly || 200)) {
+    const sd = sides[S.turn], res = cpuThink(S, {type: sd.type || 'balance', lv: +sd.lv || 40, over: sd.over || null, r, rng, scale: cfg.scale || .25, clock: false});
+    if (!res) break;
+    const m = res.m.kind === 'skill' || res.m.target !== undefined ? res.m : {...res.m, target: 1 - S.turn}, st = rec.side[S.turn];
+    st.ms += res.info.ms; st.moves++; st.maxMs = Math.max(st.maxMs, res.info.ms);
+    st[m.kind] = (st[m.kind] || 0) + 1;
+    const p = S.turn;
+    S = step(S, m, 0);
+    const e = S.log[S.log.length - 1];
+    if (e && typeof e.cfx === 'string') for (const a of e.cfx.split(',')) if (a) {
+      // whose chalk it was: the one that has it (both: the one that moved)
+      const has = q => ab && S.ab && S.ab.k[q].some(id => chalkAb(id) === a), who = has(p) || !has(1 - p) ? p : 1 - p;
+      rec.side[who].fx[a] = (rec.side[who].fx[a] || 0) + 1;
+    }
+    const rep = S.seen[posKeyOf(S)] || 0;
+    if (rep > rec.maxRep) rec.maxRep = rep;
+  }
+  rec.plies = S.ply;
+  if (S.over && S.over.type === 'win') rec.winner = S.over.winner;
+  rec.draw = !!(S.over && S.over.type === 'draw');
+  rec.cap = !S.over;
+  rec.loop = rec.cap || rec.maxRep >= 3;
+  return rec;
+}
+// many games, a little at a time (the page stays responsive); hooks: {progress(done, total), stop() → true to stop}
+async function cpuLabRun(cfg, hooks){
+  hooks = hooks || {};
+  const pools = labPools(), total = Math.max(1, Math.min(100000, Math.round(+cfg.games) || 100)), recs = [];
+  let tick = cpuNow();
+  for (let g = 0; g < total; g++) {
+    if (hooks.stop && hooks.stop()) break;
+    recs.push(labGame(cfg, g, pools));
+    if (cpuNow() - tick > 28) { if (hooks.progress) hooks.progress(g + 1, total); await new Promise(r => setTimeout(r, 0)); tick = cpuNow(); }
+  }
+  if (hooks.progress) hooks.progress(recs.length, total);
+  return labSummary(cfg, recs);
+}
+function labSummary(cfg, recs){
+  const n = recs.length, sum = {games: n, cfg: JSON.parse(JSON.stringify(cfg)), a: labNew(), b: labNew(), draws: 0, caps: 0, loops: 0,
+    plies: {avg: 0, max: 0}, firstMover: {games: 0, wins: 0}, byChar: {}, byChalk: {}, matchups: {}};
+  const S2 = [sum.a, sum.b];
+  for (const rc of recs) {
+    for (const p of [0, 1]) {
+      const a = S2[p], s = rc.side[p];
+      for (const k of ['ms', 'moves', 'skill', 'split', 'merge', 'attack']) a[k] += s[k] || 0;
+      a.maxMs = Math.max(a.maxMs, s.maxMs);
+      for (const x in s.fx) a.fx[x] = (a.fx[x] || 0) + s.fx[x];
+      if (rc.first === p) { a.firstGames++; if (rc.winner === p) a.firstWins++; }
+      if (rc.winner === p) a.wins++;
+      // per character and per chalk ability (both sides counted: how often a game with it was won)
+      const lo = rc.lo[p];
+      if (lo.c) { const b = sum.byChar[lo.c] || (sum.byChar[lo.c] = {g: 0, w: 0}); b.g++; if (rc.winner === p) b.w++; }
+      for (const id of new Set(lo.k.filter(x => x !== 'auto'))) { const ab = chalkAb(id) || id, b = sum.byChalk[ab] || (sum.byChalk[ab] = {g: 0, w: 0}); b.g++; if (rc.winner === p) b.w++; }
+    }
+    if (rc.winner >= 0) { sum.firstMover.games++; if (rc.winner === rc.first) sum.firstMover.wins++; } else sum.firstMover.games++;
+    if (rc.draw) sum.draws++;
+    if (rc.cap) sum.caps++;
+    if (rc.loop) sum.loops++;
+    sum.plies.avg += rc.plies; sum.plies.max = Math.max(sum.plies.max, rc.plies);
+    if (cfg.ab) {
+      const key = `${labLo(rc.lo[0])} vs ${labLo(rc.lo[1])}`, mu = sum.matchups[key] || (sum.matchups[key] = {g: 0, a: 0, b: 0});
+      mu.g++; if (rc.winner === 0) mu.a++; else if (rc.winner === 1) mu.b++;
+    }
+  }
+  sum.plies.avg = n ? Math.round(sum.plies.avg / n * 10) / 10 : 0;
+  for (const a of S2) { a.avgMs = a.moves ? Math.round(a.ms / a.moves * 100) / 100 : 0; a.rate = n ? Math.round(a.wins / n * 1000) / 10 : 0; a.maxMs = Math.round(a.maxMs * 10) / 10; a.ms = Math.round(a.ms); }
+  sum.drawRate = n ? Math.round(sum.draws / n * 1000) / 10 : 0;
+  sum.loopRate = n ? Math.round(sum.loops / n * 1000) / 10 : 0;
+  sum.firstRate = sum.firstMover.games ? Math.round(sum.firstMover.wins / sum.firstMover.games * 1000) / 10 : 0;
+  sum.rows = recs.map(rc => ({game: rc.g + 1, first: rc.first ? 'B' : 'A', winner: rc.winner === 0 ? 'A' : rc.winner === 1 ? 'B' : rc.draw ? 'draw' : 'cap', plies: rc.plies, loop: rc.loop ? 1 : 0,
+    a_char: rc.lo[0].c || '', a_left: rc.lo[0].k[0], a_right: rc.lo[0].k[1], b_char: rc.lo[1].c || '', b_left: rc.lo[1].k[0], b_right: rc.lo[1].k[1],
+    a_skill: rc.side[0].skill || 0, b_skill: rc.side[1].skill || 0, a_split: rc.side[0].split || 0, b_split: rc.side[1].split || 0, a_merge: rc.side[0].merge || 0, b_merge: rc.side[1].merge || 0,
+    a_fx: Object.values(rc.side[0].fx).reduce((x, y) => x + y, 0), b_fx: Object.values(rc.side[1].fx).reduce((x, y) => x + y, 0),
+    a_ms: Math.round(rc.side[0].ms / Math.max(1, rc.side[0].moves) * 100) / 100, b_ms: Math.round(rc.side[1].ms / Math.max(1, rc.side[1].moves) * 100) / 100}));
+  return sum;
+}
+const labLo = lo => lo.c ? `${abCharName(lo.c) || lo.c}[${lo.k.map(id => (CHALK_AB[chalkAb(id)] || {}).name || '-').join('/')}]` : 'classic';
+// difficulties against each other, every pair (each side moving first in half the games): the win rate of the row's difficulty
+async function cpuLabSweep(cfg, hooks){
+  hooks = hooks || {};
+  const lvs = cfg.levels || [1, 10, 25, 50, 75, 90, 100], per = cfg.games || 20, out = {levels: lvs, games: per, rate: {}, plies: {}, ms: {}};
+  const pairs = [];
+  for (let i = 0; i < lvs.length; i++) for (let j = i + 1; j < lvs.length; j++) pairs.push([lvs[i], lvs[j]]);
+  let k = 0;
+  for (const [x, y] of pairs) {
+    if (hooks.stop && hooks.stop()) break;
+    const s = await cpuLabRun(Object.assign({}, cfg, {games: per, seed: `${cfg.seed}|${x}|${y}`, a: Object.assign({}, cfg.a, {lv: x}), b: Object.assign({}, cfg.b || cfg.a, {lv: y})}),
+      {stop: hooks.stop, progress: (d, t) => hooks.progress && hooks.progress(k * per + d, pairs.length * per)});
+    out.rate[`${x}v${y}`] = s.a.rate; out.rate[`${y}v${x}`] = s.b.rate;
+    out.plies[`${x}v${y}`] = s.plies.avg;
+    out.ms[x] = Math.max(out.ms[x] || 0, s.a.avgMs); out.ms[y] = Math.max(out.ms[y] || 0, s.b.avgMs);
+    k++;
+  }
+  // each difficulty's score against all the others (a draw counts half)
+  out.score = Object.fromEntries(lvs.map(x => { let w = 0, n = 0; for (const y of lvs) if (y !== x && out.rate[`${x}v${y}`] !== undefined) { w += out.rate[`${x}v${y}`] + (100 - out.rate[`${x}v${y}`] - out.rate[`${y}v${x}`]) / 2; n++; } return [x, n ? Math.round(w / n * 10) / 10 : null]; }));
+  return out;
+}
+function labCSV(sum){
+  const rows = sum.rows || [];
+  if (!rows.length) return '';
+  const keys = Object.keys(rows[0]);
+  return [keys.join(',')].concat(rows.map(r => keys.map(k => String(r[k]).replace(/[,\n"]/g, ' ')).join(','))).join('\n');
+}
+function labSweepCSV(sw){
+  const L = sw.levels;
+  return [['row vs col'].concat(L).concat(['score']).join(',')].concat(L.map(x => [x].concat(L.map(y => x === y ? '' : sw.rate[`${x}v${y}`] ?? '')).concat([sw.score[x]]).join(','))).join('\n');
+}
+// ----- the screen (developer only) -----
+const LAB = {run: false, stop: false, last: null, kind: ''};
+function labOpts(list, cur){ return list.map(([v, t]) => `<option value="${esc(String(v))}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`).join(''); }
+function labSideHTML(id, title, d){
+  const pools = labPools(), types = CPU_TYPE_IDS.map(t => [t, CPU_TYPES[t].name]);
+  const chars = pools.chars.map(c => [c, abCharName(c)]), chalks = [['auto', 'いつもの色（能力なし）']].concat(pools.chalks.map(c => [c, `${(CHALKS.find(x => x.id === c) || {}).name || c}（${(CHALK_AB[chalkAb(c)] || {}).name || ''}）`]));
+  return `<fieldset class="lab-side" id="${id}"><legend>${title}</legend>
+    <label>難易度 <input type="number" min="1" max="100" data-f="lv" value="${d.lv}"> <b class="lab-tier"></b></label>
+    <label>性格 <select data-f="type">${labOpts(types, d.type)}</select></label>
+    <label class="lab-ab">キャラ <select data-f="c">${labOpts(chars, d.c)}</select></label>
+    <label class="lab-ab">左手 <select data-f="k0">${labOpts(chalks, d.k0)}</select></label>
+    <label class="lab-ab">右手 <select data-f="k1">${labOpts(chalks, d.k1)}</select></label>
+    <label class="lab-ab">初期ゲージ <input type="number" min="0" max="3" data-f="g" value="${d.g}"></label>
+    <label class="lab-ab lab-ck"><input type="checkbox" data-f="rand"${d.rand ? ' checked' : ''}> 毎試合ランダム編成（キャラ別・チョーク別の集計用）</label>
+  </fieldset>`;
+}
+function openCpuLab(){
+  let el = $('#cpuLab');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'cpuLab'; el.className = 'cpulab'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'CPUラボ');
+    el.innerHTML = `<div class="lab-in"><div class="lab-h"><b>CPUラボ</b><small>開発者用・画面なしの自動対戦（本番データには触れません）</small><button type="button" class="lab-x" data-act="close" aria-label="とじる">×</button></div>
+      <div class="lab-sides">${labSideHTML('labA', 'CPU A', {lv: 25, type: 'balance', c: 'waribo', k0: 'auto', k1: 'auto', g: 0})}${labSideHTML('labB', 'CPU B', {lv: 50, type: 'balance', c: 'waribo', k0: 'auto', k1: 'auto', g: 0})}</div>
+      <fieldset class="lab-com"><legend>共通</legend>
+        <label class="lab-ck"><input type="checkbox" id="labAb" checked> 能力バトル（キャラスキル・チョーク）</label>
+        <label>初期盤面 A <input type="number" min="0" max="4" id="labS0" value="1"><input type="number" min="0" max="4" id="labS1" value="1"> B <input type="number" min="0" max="4" id="labS2" value="1"><input type="number" min="0" max="4" id="labS3" value="1"></label>
+        <label>対戦回数 <select id="labN">${labOpts([[20, '20'], [100, '100'], [1000, '1000'], [10000, '10000']], 100)}</select></label>
+        <label>シード <input type="number" id="labSeed" value="1"></label>
+        <label>最大手数 <input type="number" min="10" max="2000" id="labMax" value="200"></label>
+        <label>思考量 <select id="labScale">${labOpts([[.1, '×0.1（速い）'], [.25, '×0.25'], [.5, '×0.5'], [1, '×1（実戦と同じ上限）']], .25)}</select></label>
+        <label class="lab-ck"><input type="checkbox" id="labSwap" checked> 先攻・後攻を入れ替える</label>
+        <label class="lab-ck"><input type="checkbox" id="labNorep"> 繰り返しで引き分けにしない（ステージと同じ）</label>
+      </fieldset>
+      <div class="lab-btns"><button type="button" class="btn primary" data-act="run">対戦開始</button><button type="button" class="btn" data-act="sweep">難易度スイープ</button>
+        <label>スイープ <input type="text" id="labLevels" value="1,10,25,50,75,90,100"> 各 <input type="number" id="labPer" value="20" min="2"> 戦</label>
+        <button type="button" class="btn" data-act="stop" disabled>中止</button><button type="button" class="btn" data-act="json" disabled>JSON</button><button type="button" class="btn" data-act="csv" disabled>CSV</button></div>
+      <div class="lab-prog" hidden><i></i><span></span></div>
+      <div class="lab-out" id="labOut"><p class="lab-note">設定して「対戦開始」。結果はここに出ます。</p></div></div>`;
+    document.body.append(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) labAct(b.dataset.act); else if (e.target === el) el.hidden = true; });
+    el.addEventListener('input', labSync);
+    labSync();
+  }
+  el.hidden = false;
+}
+function labSync(){
+  for (const id of ['labA', 'labB']) { const f = $('#' + id), v = +f.querySelector('[data-f="lv"]').value || 1; f.querySelector('.lab-tier').textContent = cpuTier(Math.max(1, Math.min(100, v))); }
+  const ab = $('#labAb').checked;
+  $$('#cpuLab .lab-ab').forEach(x => { x.hidden = !ab; });
+}
+function labSide(id){
+  const f = $('#' + id), v = k => f.querySelector(`[data-f="${k}"]`);
+  return {lv: Math.max(1, Math.min(100, +v('lv').value || 1)), type: v('type').value, c: v('c').value, k: [v('k0').value, v('k1').value], g: v('g').value === '' ? null : +v('g').value, rand: v('rand').checked};
+}
+function labCfg(){
+  const st = [0, 1, 2, 3].map(i => Math.max(0, Math.min(4, +$('#labS' + i).value || 0)));
+  const start = st.join('') === '1111' ? null : [[st[0], st[1]], [st[2], st[3]]];
+  return {games: +$('#labN').value, seed: $('#labSeed').value, maxPly: +$('#labMax').value || 200, scale: +$('#labScale').value, swap: $('#labSwap').checked,
+    norep: $('#labNorep').checked, ab: $('#labAb').checked, start, a: labSide('labA'), b: labSide('labB')};
+}
+async function labAct(a){
+  if (a === 'close') { $('#cpuLab').hidden = true; return; }
+  if (a === 'stop') { LAB.stop = true; return; }
+  if (a === 'json' || a === 'csv') { if (!LAB.last) return; labSave(a); return; }
+  if (LAB.run) return;
+  const cfg = labCfg();
+  if (cfg.start && (!(cfg.start[0][0] + cfg.start[0][1]) || !(cfg.start[1][0] + cfg.start[1][1]))) { toast('初期盤面：どちらの手も1本以上にしてください', true); return; }
+  LAB.run = true; LAB.stop = false;
+  $$('#cpuLab [data-act="run"], #cpuLab [data-act="sweep"]').forEach(b => { b.disabled = true; });
+  $('#cpuLab [data-act="stop"]').disabled = false;
+  const pg = $('#cpuLab .lab-prog'); pg.hidden = false;
+  const t0 = cpuNow();
+  const hooks = {stop: () => LAB.stop, progress: (d, t) => { pg.querySelector('i').style.width = `${d / t * 100}%`; const el = (cpuNow() - t0) / 1000; pg.querySelector('span').textContent = `${d} / ${t}　${el.toFixed(1)}秒` + (d ? `（のこり約${Math.round(el / d * (t - d))}秒）` : ''); }};
+  try {
+    if (a === 'sweep') {
+      const lvs = $('#labLevels').value.split(/[,\s]+/).map(Number).filter(x => x >= 1 && x <= 100);
+      LAB.last = await cpuLabSweep(Object.assign(cfg, {levels: lvs, games: Math.max(2, +$('#labPer').value || 20)}), hooks); LAB.kind = 'sweep';
+    } else { LAB.last = await cpuLabRun(cfg, hooks); LAB.kind = 'run'; }
+    LAB.last.sec = Math.round((cpuNow() - t0) / 100) / 10;
+    labShow();
+  } catch(e) { $('#labOut').textContent = 'エラー: ' + e.message; }
+  LAB.run = false;
+  $$('#cpuLab [data-act="run"], #cpuLab [data-act="sweep"]').forEach(b => { b.disabled = false; });
+  $('#cpuLab [data-act="stop"]').disabled = true;
+  $$('#cpuLab [data-act="json"], #cpuLab [data-act="csv"]').forEach(b => { b.disabled = !LAB.last; });
+}
+function labSave(kind){
+  const data = kind === 'json' ? JSON.stringify(LAB.last, null, 1) : LAB.kind === 'sweep' ? labSweepCSV(LAB.last) : labCSV(LAB.last);
+  const blob = new Blob([kind === 'csv' ? '﻿' + data : data], {type: kind === 'json' ? 'application/json' : 'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `cpulab-${LAB.kind}-${Date.now()}.${kind}`;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function labShow(){
+  const S = LAB.last, out = $('#labOut'), pct = (w, g) => g ? (w / g * 100).toFixed(1) + '%' : '-';
+  if (LAB.kind === 'sweep') {
+    const L = S.levels;
+    out.innerHTML = `<h4>難易度スイープ（行の難易度の勝率・各${S.games}戦・${S.sec}秒）</h4><div class="lab-tw"><table><tr><th></th>${L.map(x => `<th>${x}</th>`).join('')}<th>総合</th><th>思考ms</th></tr>`
+      + L.map(x => `<tr><th>${x}<small>${cpuTier(x)}</small></th>${L.map(y => x === y ? '<td class="me">—</td>' : `<td style="--v:${(S.rate[`${x}v${y}`] ?? 0) / 100}">${S.rate[`${x}v${y}`] ?? ''}</td>`).join('')}<td><b>${S.score[x] ?? ''}</b></td><td>${S.ms[x] ?? ''}</td></tr>`).join('') + '</table></div>';
+    return;
+  }
+  const row = (k, a, b) => `<tr><th>${k}</th><td>${a}</td><td>${b}</td></tr>`, A = S.a, B = S.b, fx = o => Object.entries(o).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${(CHALK_AB[k] || {}).name || k} ${v}`).join('、') || '-';
+  const tbl = (title, o, nm) => { const e = Object.entries(o).sort((x, y) => y[1].w / y[1].g - x[1].w / x[1].g); return e.length ? `<h4>${title}</h4><div class="lab-tw"><table><tr><th></th><th>試合</th><th>勝率</th></tr>${e.map(([k, v]) => `<tr><th>${esc(nm(k))}</th><td>${v.g}</td><td>${pct(v.w, v.g)}</td></tr>`).join('')}</table></div>` : ''; };
+  const charNm = k => { try { return abCharName(k) || k; } catch(e) { return k; } }, abNm = k => (CHALK_AB[k] || {}).name || k;
+  const mus = Object.entries(S.matchups).sort((x, y) => y[1].g - x[1].g).slice(0, 30);
+  out.innerHTML = `<h4>${S.games}戦（${S.sec}秒）</h4><div class="lab-tw"><table><tr><th></th><th>CPU A（${S.cfg.a.lv}・${CPU_TYPES[S.cfg.a.type].name}）</th><th>CPU B（${S.cfg.b.lv}・${CPU_TYPES[S.cfg.b.type].name}）</th></tr>`
+    + row('勝率', `<b>${A.rate}%</b>（${A.wins}勝）`, `<b>${B.rate}%</b>（${B.wins}勝）`)
+    + row('先攻のときの勝率', pct(A.firstWins, A.firstGames), pct(B.firstWins, B.firstGames))
+    + row('後攻のときの勝率', pct(A.wins - A.firstWins, S.games - A.firstGames), pct(B.wins - B.firstWins, S.games - B.firstGames))
+    + row('平均思考時間', `${A.avgMs}ms（最大${A.maxMs}）`, `${B.avgMs}ms（最大${B.maxMs}）`)
+    + row('スキル', A.skill, B.skill) + row('分身', A.split, B.split) + row('合成', A.merge, B.merge) + row('タッチ', A.attack, B.attack)
+    + row('チョーク能力の発動', fx(A.fx), fx(B.fx)) + `</table></div>`
+    + `<p class="lab-sum">先攻の勝率 ${S.firstRate}%・引き分け ${S.drawRate}%・ループ発生 ${S.loopRate}%（最大手数で打ち切り ${S.caps}）・平均 ${S.plies.avg}手・最長 ${S.plies.max}手</p>`
+    + tbl('キャラ別の勝率', S.byChar, charNm) + tbl('チョーク能力別の勝率', S.byChalk, abNm)
+    + (mus.length ? `<h4>編成ごとの相性（多い順・A側の勝率）</h4><div class="lab-tw"><table><tr><th></th><th>試合</th><th>A勝率</th></tr>${mus.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v.g}</td><td>${pct(v.a, v.g)}</td></tr>`).join('')}</table></div>` : '');
+}
+// (after the whole script has run: window.__wb is made further down)
+if (DEBUG) setTimeout(() => {
+  Object.assign(window.__wb || (window.__wb = {}), {cpuLab: cfg => cpuLabRun(cfg), cpuLabSweep: cfg => cpuLabSweep(cfg), cpuParams: d => cpuParams(d), openCpuLab});
+  try {
+    if (new URLSearchParams(location.search).has('cpulab')) {
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'cpuLabBtn'; b.className = 'cpulab-btn'; b.textContent = 'CPUラボ';
+      b.addEventListener('click', openCpuLab); document.body.append(b);
+    }
+  } catch(e) {}
+}, 0);
+// ==== /cpulab js ====
 
 // ===================== Gacha (jewels) =====================
 const GACHA_COST = 100, GACHA_SHARD = {R: 2, SR: 10, SSR: 50}, SHARD_COST = {R: 10, SR: 60, SSR: 300}, GACHA_RATE = {SSR: 3, SR: 17, R: 80};
@@ -11727,6 +12049,8 @@ async function claimGuideDone(){
 
 // ===================== News =====================
 const NEWS = [
+  {id: 'n44', date: '2026-11-28', tag: 'アップデート', title: 'CPUの「強さ」が100段階になりました',
+    body: '・CPUの考え方を作り直して、強さを1〜100の100段階にしました。表示は「超かんたん・かんたん・ふつう・むずかしい・超むずかしい・激ムズ・最強」の7つです\n・強さとは別に「性格」があります（攻撃型・防御型・分身合成型・能力型・バランス型など）。同じ強さでも、性格で戦い方が変わります\n・第1章「わりばし学園」はチュートリアルの章として、1-1の強さ1から少しずつ強くなります（屋上の黒板の王でも18）。手を消せるときも、最初のうちはよく見のがしてくれます\n・CPU対戦の EASY / NORMAL / HARD / EXPERT は、これまでと同じ強さのままです'},
   {id: 'n43', date: '2026-11-28', tag: 'アップデート', title: 'ステージの結果画面を見やすくしました',
     body: '・ステージの結果画面をコンパクトにしました。★の条件は★の下にひとことで、報酬・スタンプ・仲間・思い出はアイコンで並びます（タップすると名前が出ます）。小さいスマホでも「次のステージへ」が画面に収まります\n・わりばし学園（第1章）の相手を、全体的に少しやさしくしました\n・1-4「2年1組」の最初の形を変えて、★3がちゃんとねらえるようにしました'},
   {id: 'n42', date: '2026-11-28', tag: 'アップデート', title: 'レッスンが、先生と一緒に学べる画面になりました',
@@ -13334,7 +13658,7 @@ function maybeCpu(){
   if (net.on || !G || G.over || (settings.mode !== 'cpu' && !ui.boss && !ui.puzzle && !ui.stage) || G.turn !== 1 || ui.screen !== 'game') return;
   clearTimeout(cpuTimer);
   // binary: the table may still be computing; it calls maybeCpu() again when it is done
-  const wait = cpuEngineOn() ? Math.max(250, 700 - (CPU_LV[ui.stage && (ui.stage.rg || ui.stage.st2) ? ui.stage.level : settings.level] || CPU_LV.normal).ms) : 700;
+  const wait = cpuEngineOn() ? Math.max(250, 700 - (ui.stage && ui.stage.st2 ? cpuParams(ui.stage.cpuLv || 40) : CPU_LV[ui.stage && ui.stage.rg ? ui.stage.level : settings.level] || CPU_LV.normal).ms) : 700;
   cpuTimer = setTimeout(() => { cpuTimer = null; if (!net.on && ui.screen === 'game' && solver().ready) doMove(chooseCpuMove()); }, wait + Math.max(0, (ui.cpuHold || 0) - Date.now()));
 }
 // Random play for the weaker levels. With 31 values there are up to 29 ways to split, so pick the kind of move first.
@@ -13403,34 +13727,85 @@ function abBossSkill(){
 const CPU_TYPES = {
   atk:      {name: '攻撃型', desc: '相手の手を消しにくる'},
   def:      {name: '防御型', desc: '自分の手を守りぬく'},
-  brain:    {name: '頭脳型', desc: '何手も先を読む'},
+  shape:    {name: '分身合成型', desc: '分身と合成で形を変えてくる'},
   skill:    {name: '能力型', desc: 'ゲージとスキルを組み合わせる'},
+  balance:  {name: 'バランス型', desc: '攻めも守りも、その場に合わせる'},
+  brain:    {name: '頭脳型', desc: '先の形をいちばん大事にする'},
   wild:     {name: '変則型', desc: '何をしてくるかわからない'},
   comeback: {name: '逆転型', desc: '復活や入れかえで逆転をねらう'},
 };
 const CPU_TYPE_IDS = Object.keys(CPU_TYPES);
-// The base weights of the evaluation (points). A personality multiplies some of them; the last four are 0 unless it sets them.
+// The base weights of the evaluation (points). A personality multiplies some of them; the ones in CPU_ZERO are 0 unless it sets them.
 const CPU_BASE = {mine: 300, opp: 300, tab: .3, danger: 170, chance: 110, gauge: 28, ready: 50, chalk: 1, defChalk: 1, guard: 55, frozen: 40,
-  revive: 70, rep: 80, contempt: 20, gain: .25, skillMove: 45, revMove: 80, novel: 45, skillUse: 110};
-const CPU_ZERO = new Set(['gain', 'skillMove', 'revMove', 'novel', 'skillUse']);
+  revive: 70, rep: 80, contempt: 20, gain: .25, skillMove: 45, revMove: 80, novel: 45, skillUse: 110, armed: 1, shapeMove: 60, skillAtk: 40};
+const CPU_ZERO = new Set(['gain', 'skillMove', 'revMove', 'novel', 'skillUse', 'shapeMove', 'skillAtk']);
+// Personalities: only weights (the same reading for all; how far it reads is the difficulty's).
 const CPU_TYPE_W = {
-  atk:      {opp: 1.4, chance: 1.8, danger: .9, contempt: 4},
-  def:      {mine: 1.5, danger: 1.9, guard: 1.6, defChalk: 1.6, chance: .8, contempt: .5},
-  brain:    {tab: 1.9, deep: 1, temp: .5, margin: .6},
-  skill:    {gauge: 1.6, ready: 1.3, chalk: 1.6, skillMove: 1, skillUse: 1},
+  atk:      {opp: 1.4, chance: 1.8, danger: .85, contempt: 4, skillAtk: 1},                                   // takes hands, ends it fast, attacking skills
+  def:      {mine: 1.5, danger: 1.9, guard: 1.6, defChalk: 1.6, chance: .8, contempt: .5, revive: 1.4},       // keeps its hands, guards, revives
+  shape:    {chance: 1.25, rep: 2.6, shapeMove: 1, novel: .6, temp: 1.3},                                     // splits and merges into new shapes, never back and forth
+  skill:    {gauge: 1.6, ready: 1.3, chalk: 1.6, skillMove: 1, skillUse: 1, armed: 1.5},                       // gauge, skills, chalks that go with them
+  balance:  {temp: .9},                                                                                        // all of it, as the board asks
+  brain:    {tab: 1.9, temp: .5, margin: .6},
   wild:     {temp: 2.4, margin: 2.2, novel: 1, rep: 1.5},
   comeback: {revive: 2.5, gain: 1, revMove: 1, danger: .85},
 };
-// Levels (settings.level): how far it reads, how long it may think (ms), how much it may stray.
-//  ms/nodes are caps: a slow phone simply reads less deep. guard: how often a move that loses by force is ruled out.
-//  oppSkill: the other side's skills are read too. combo: skills and chalk abilities are counted in the next-turn threats.
-//  exact (classic only): how often the solved table's best result is kept.
-const CPU_LV = {
-  weak:   {name: 'EASY',   depth: 1, q: 0, ms: 30,  nodes: 4000,   noise: 90, temp: 130, margin: 240, killMiss: .25, guard: .6, oppSkill: 0, combo: 0, tab: .3, exact: 0},
-  normal: {name: 'NORMAL', depth: 2, q: 0, ms: 70,  nodes: 20000,  noise: 25, temp: 55,  margin: 110, killMiss: 0,   guard: 1,  oppSkill: 1, combo: 0, tab: .7, exact: 0},
-  strong: {name: 'HARD',   depth: 3, q: 1, ms: 150, nodes: 60000,  noise: 10, temp: 40,  margin: 90,  killMiss: 0,   guard: 1,  oppSkill: 1, combo: 0, tab: 1,  exact: .85},
-  expert: {name: 'EXPERT', depth: 6, q: 3, ms: 420, nodes: 220000, noise: 0,  temp: 22,  margin: 50,  killMiss: 0,   guard: 1,  oppSkill: 1, combo: 1, tab: 1,  exact: 1},
+// ----- 強さ: the internal difficulty, 1–100. One engine; what it reads, how sure it is and how much it understands follow it. -----
+// The value of each setting is given at a few difficulties (anchors) and drawn straight between them; how far it reads goes in steps.
+// The old four names are points on the same scale, calibrated so they play as they did: よわい 22, ふつう 40, つよい 62, さいきょう 90.
+const CPU_LEGACY = {weak: 22, normal: 40, strong: 62, expert: 90};
+const CPU_LEGACY_NAME = {weak: 'EASY', normal: 'NORMAL', strong: 'HARD', expert: 'EXPERT'};
+const CPU_TIERS = [[10, '超かんたん'], [25, 'かんたん'], [45, 'ふつう'], [65, 'むずかしい'], [80, '超むずかしい'], [95, '激ムズ'], [100, '最強']];
+const cpuTier = d => (CPU_TIERS.find(([t]) => d <= t) || CPU_TIERS[CPU_TIERS.length - 1])[1];
+const CPU_CURVE = {
+  // how long / how much it may think (caps: a slow phone simply reads less deep)
+  ms:       [[1, 15], [22, 30], [40, 70], [62, 150], [80, 260], [90, 420], [100, 450]],
+  nodes:    [[1, 1500], [22, 4000], [40, 20000], [62, 60000], [80, 120000], [90, 220000], [100, 300000]],
+  // how sure it is: random noise on each move's value, the spread of the choice among near moves, how far "near" goes
+  noise:    [[1, 170], [10, 130], [22, 90], [40, 25], [62, 10], [90, 0]],
+  temp:     [[1, 220], [22, 130], [40, 55], [62, 40], [90, 22], [100, 16]],
+  margin:   [[1, 420], [22, 240], [40, 110], [62, 90], [90, 50], [100, 35]],
+  // slips: a sure win let go; a hand of yours it could take, let be (a beginner's teacher); a move that loses by force, ruled out
+  killMiss: [[1, .8], [10, .5], [22, .25], [40, 0]],
+  spare:    [[1, .85], [8, .6], [15, .3], [22, 0]],
+  guard:    [[1, .1], [10, .3], [22, .6], [40, 1]],
+  // the solved table (plain rules): how much its verdict weighs, how often its best class is kept
+  tab:      [[1, 0], [22, .3], [40, .7], [62, 1]],
+  exact:    [[45, 0], [62, .85], [90, 1]],
+  // what it understands (1 = all): the danger to its own hands, chances to take, the gauge, chalk abilities, their conditions,
+  // skills, the way back from behind; kShape: extra guesswork on splits and merges
+  kDanger:  [[1, .3], [10, .55], [22, 1]],
+  kChance:  [[1, .5], [22, 1]],
+  kGauge:   [[1, .2], [22, 1]],
+  kChalk:   [[1, .2], [22, 1]],
+  kArmed:   [[1, 0], [15, .5], [22, 1]],
+  kSkill:   [[1, .3], [22, 1]],
+  kGain:    [[1, 0], [22, 1]],
+  kShape:   [[1, 90], [22, 0]],
+  // how strongly its personality bends the evaluation (at the very top the board comes first)
+  pers:     [[90, 1], [100, .75]],
 };
+const cpuLerp = (pts, d) => { if (d <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (d <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return y0 + (y1 - y0) * (d - x0) / (x1 - x0); } return pts[pts.length - 1][1]; };
+// The settings for a difficulty. depth: turns read ahead (steps); q: how far takes are played out at the end of the line;
+// oppSkill: the other side's skills read too; combo: skills and chalk abilities counted in the next-turn threats.
+function cpuParams(d, legacy){
+  d = Math.max(1, Math.min(100, Math.round(+d) || 1));
+  const p = {d, tier: cpuTier(d), name: legacy ? CPU_LEGACY_NAME[legacy] : cpuTier(d)};
+  for (const k in CPU_CURVE) p[k] = cpuLerp(CPU_CURVE[k], d);
+  p.ms = Math.round(p.ms); p.nodes = Math.round(p.nodes);
+  p.depth = d <= 25 ? 1 : d <= 45 ? 2 : d <= 65 ? 3 : d <= 80 ? 4 : d <= 89 ? 5 : d <= 95 ? 6 : 7;
+  p.q = d < 46 ? 0 : d <= 80 ? 1 : d <= 89 ? 2 : 3;
+  p.oppSkill = d >= 30 ? 1 : 0; p.combo = d >= 75 ? 1 : 0;
+  return p;
+}
+// The old names (CPU対戦, the tower): their points on the scale
+const CPU_LV = Object.fromEntries(Object.entries(CPU_LEGACY).map(([k, d]) => [k, cpuParams(d, k)]));
+// What a CPU is told: {lv: 1–100} or {level: an old name}; over: settings to replace (a stage's own)
+function cpuLvOf(o){
+  const p = typeof o.lv === 'number' ? cpuParams(o.lv) : CPU_LV[o.level] || CPU_LV.normal;
+  return o.over ? Object.assign({}, p, o.over) : p;
+}
+const cpuLvNum = o => typeof o.lv === 'number' ? Math.max(1, Math.min(100, Math.round(o.lv))) : CPU_LEGACY[o.level] || 40;
 // What a chalk ability is worth while it still works (per use left, up to 2), and which ones protect.
 // The ones with a condition are worth less while it is not met, and a little more while it is (CPU_ARMED: share of the value).
 const CPU_AB_VAL = {fire: 18, star: 16, ice: 14, thunder: 10, gem: 12, iron: 22, petal: 14, rainbow: 12,
@@ -13439,7 +13814,7 @@ const CPU_ARMED = {me: .6, op: .45};
 const CPU_DEF_AB = new Set(['iron', 'petal', 'rainbow', 'keikai']);
 // The chalks a personality likes to bring (the same number by level).
 const CPU_CHALK_PREF = {atk: ['fire', 'star', 'rhythm', 'renkei'], def: ['iron', 'petal', 'rainbow', 'keikai'], brain: ['ice', 'iron', 'juden', 'bunshin'],
-  skill: ['gem', 'thunder', 'kyomei', 'saisei', 'renkei'], wild: [], comeback: ['iron', 'rainbow', 'thunder', 'gyakkyo']};
+  skill: ['gem', 'thunder', 'kyomei', 'saisei', 'renkei'], wild: [], comeback: ['iron', 'rainbow', 'thunder', 'gyakkyo'], shape: ['bunshin', 'kyomei', 'rhythm', 'ice'], balance: []};
 const CPU_REV_SK = new Set(['revive', 'irekae', 'copy', 'kazoe', 'double']);
 const CPU_WIN = 100000, CPU_WIN_TH = 50000, CPU_SURE = 20000;
 const CPU_ABORT = {abort: 1};
@@ -13448,10 +13823,17 @@ const CPU_DBG = DEBUG && (() => { try { return new URLSearchParams(location.sear
 const cpuTypeFor = t => CPU_TYPES[t] ? t : pick(CPU_TYPE_IDS);
 const cpuNow = () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
 const popc = x => (x & 1) + ((x >> 1) & 1);
-function cpuWeights(type){
-  const tw = CPU_TYPE_W[type] || {}, w = {};
-  for (const k in CPU_BASE) w[k] = CPU_BASE[k] * (tw[k] !== undefined ? tw[k] : CPU_ZERO.has(k) ? 0 : 1);
-  w.deep = tw.deep || 0; w.margin = tw.margin || 1; w.temp = tw.temp || 1;
+function cpuWeights(type, lv){
+  const tw = CPU_TYPE_W[type] || {}, w = {}, ps = lv ? lv.pers : 1;
+  // a personality's weight, toned down by ps (1 = in full) — a 0-by-default weight scales, a multiplier moves toward 1
+  const pw = (k, x) => CPU_ZERO.has(k) ? x * ps : 1 + (x - 1) * ps;
+  for (const k in CPU_BASE) w[k] = CPU_BASE[k] * (tw[k] !== undefined ? pw(k, tw[k]) : CPU_ZERO.has(k) ? 0 : 1);
+  w.margin = tw.margin ? pw('margin', tw.margin) : 1; w.temp = tw.temp ? pw('temp', tw.temp) : 1;
+  if (lv) {   // what this difficulty understands
+    w.danger *= lv.kDanger; w.chance *= lv.kChance; w.gauge *= lv.kGauge; w.ready *= lv.kGauge;
+    w.chalk *= lv.kChalk; w.defChalk *= lv.kChalk; w.armed *= lv.kArmed; w.skillUse *= lv.kSkill; w.skillMove *= lv.kSkill;
+    w.gain *= lv.kGain; w.revMove *= lv.kGain;
+  }
   return w;
 }
 // A light copy to search from: no log, an empty position count (the real counts are read from the game as it is).
@@ -13521,7 +13903,7 @@ function cpuEval(ctx, S, out){
         const val = (CPU_AB_VAL[a] || 10) * (CPU_DEF_AB.has(a) ? w.defChalk : 1) * (ctx.combo ? 1.3 : 1);
         c += (p === me ? 1 : -1) * left * val;
         // a condition that is met now (a rested 充電 hand, a split before 分身, the same count for 共鳴, …)
-        if (AB_COND.has(a) && abArmed(S, p, i)) c += (p === me ? CPU_ARMED.me : -CPU_ARMED.op) * val;
+        if (AB_COND.has(a) && abArmed(S, p, i)) c += (p === me ? CPU_ARMED.me : -CPU_ARMED.op) * val * w.armed;
       }
       part.chalk = w.chalk * c;
     }
@@ -13603,13 +13985,13 @@ const CPU_REASON = {skill: 'スキルを生かす', opp: '相手の手を減ら�
   gauge: 'ゲージをためる', chalk: 'チョークの能力を生かす', guard: 'ガードを生かす', frozen: '相手の手を止める', revive: '復活の準備', gain: '逆転の形を作る'};
 // Think about the position S for the side to move. o: {type, level, r?, scale?, rng?}. Returns {m, info} (or null with no move).
 function cpuThink(S0, o){
-  const t0 = cpuNow(), r = o.r || rules(), me = S0.turn, op = 1 - me, lv = CPU_LV[o.level] || CPU_LV.normal, type = CPU_TYPES[o.type] ? o.type : 'brain';
-  const w = cpuWeights(type), rnd = o.rng || Math.random, scale = o.scale || 1;
+  const t0 = cpuNow(), r = o.r || rules(), me = S0.turn, op = 1 - me, lv = cpuLvOf(o), type = CPU_TYPES[o.type] ? o.type : 'balance';
+  const w = cpuWeights(type, lv), rnd = o.rng || Math.random, scale = o.scale || 1;
   // a long game (an ability battle never ends in a draw): little by little the CPU goes for it, so it doesn't drag on
   if (S0.ab && S0.ply > 40) { const f = Math.min(2, 1 + (S0.ply - 40) / 40); w.chance *= f; w.opp *= f; w.danger /= Math.sqrt(f); w.rep *= f; }
   const s = solverFor(r);
   const root = cpuSlim(S0);
-  const ctx = {me, r, w, lv, s: s.ready ? s : null, seen0: S0.seen || {}, nodes: 0, maxNodes: lv.nodes * scale, deadline: t0 + lv.ms * scale,
+  const ctx = {me, r, w, lv, s: s.ready ? s : null, seen0: S0.seen || {}, nodes: 0, maxNodes: lv.nodes * scale, deadline: o.clock === false ? Infinity : t0 + lv.ms * scale,
     combo: !!lv.combo, drawRep: !(S0.ab && S0.ab.fr) && !S0.norep, abOf: [[], []], sk: ['', '']};
   if (S0.ab && S0.ab.k) for (const p of [0, 1]) for (const i of [0, 1]) ctx.abOf[p][i] = abHandAb(S0, p, i);
   if (S0.ab && S0.ab.c) for (const p of [0, 1]) ctx.sk[p] = abSk(S0, p);
@@ -13620,7 +14002,7 @@ function cpuThink(S0, o){
   if (!cands.length) return null;
   const free = c => c.m.kind === 'skill' && !c.S.over && c.S.turn === me;
   // read deeper and deeper until the time is up
-  const maxD = lv.depth + w.deep;
+  const maxD = lv.depth;
   let depth = 0;
   for (let d = 1; d <= maxD; d++) {
     try {
@@ -13649,6 +14031,12 @@ function cpuThink(S0, o){
     if (lv.noise) c.adj += (rnd() * 2 - 1) * lv.noise;
     if (c.m.kind === 'skill') c.adj += w.skillMove + (behind && CPU_REV_SK.has(c.m.sk) ? w.revMove : 0);
     if (w.novel) c.adj += w.novel * (1 - share(c.m.kind));
+    const shp = c.m.kind === 'split' || c.m.kind === 'merge';
+    // a low difficulty guesses at splits and merges; 分身合成型 likes a new shape (never one it has had)
+    if (shp && lv.kShape) c.adj += (rnd() * 2 - 1) * lv.kShape;
+    if (shp && w.shapeMove) c.adj += w.shapeMove * ((ctx.seen0[posKeyOf(c.S)] || 0) ? -1 : 1);
+    // 攻撃型: a skill that hits the other side
+    if (c.m.kind === 'skill' && w.skillAtk && (c.S.hands[op][0] !== root.hands[op][0] || c.S.hands[op][1] !== root.hands[op][1])) c.adj += w.skillAtk;
   }
   const why = [];
   let pool = cands, missed = false;
@@ -13661,6 +14049,8 @@ function cpuThink(S0, o){
     why.push(`確定勝利（${Math.max(1, Math.round((CPU_WIN - q) / 100))}手以内）`);
   }
   if (!wins.length || missed) {
+    // a low difficulty (a teacher): most of the time it lets your hands be (when it has another move)
+    if (lv.spare && rnd() < lv.spare) { const nl = S => (S.hands[op][0] > 0) + (S.hands[op][1] > 0), keep = pool.filter(c => nl(c.S) >= nl(root)); if (keep.length && keep.length < pool.length) { pool = keep; why.push('手を消すのをがまんした'); } }
     const safe = pool.filter(c => c.v > -CPU_WIN_TH);
     if (safe.length && safe.length < pool.length && rnd() < lv.guard) { why.push(`負けにつながる手を${pool.length - safe.length}個よけた`); pool = safe; }
     // classic: the solved table knows the exact result; keep its best class
@@ -13696,7 +14086,7 @@ function cpuThink(S0, o){
     for (const m of n2) { const S3 = step(ch.S, m, 0), v = S3.over ? cpuEnd(ctx, S3, 2) : cpuEval(ctx, S3); if (v > bv) { bv = v; then = cpuMoveText(m); } }
   }
   const ms = Math.round((cpuNow() - t0) * 10) / 10;
-  const info = {type, typeName: CPU_TYPES[type].name, level: o.level, levelName: lv.name, depth, nodes: ctx.nodes, ms, rep: (S0.seen || {})[posKeyOf(S0)] || 0,
+  const info = {type, typeName: CPU_TYPES[type].name, level: o.level, levelName: lv.name, d: lv.d, tier: lv.tier, depth, nodes: ctx.nodes, ms, rep: (S0.seen || {})[posKeyOf(S0)] || 0,
     pick: cpuMoveText(ch.m) + (then ? ` → 続けて ${then}` : ''), why, childRep: ch.f.rep || 0,
     cands: cands.slice().sort((a, b) => b.adj - a.adj).map(c => ({t: cpuMoveText(c.m), v: Math.round(c.v), adj: Math.round(c.adj), bound: !!c.bound, rep: c.f.rep || 0, kind: c.m.kind,
       p: near.includes(c) ? Math.round(ws[near.indexOf(c)] / sum * 1000) / 10 : 0}))};
@@ -13708,7 +14098,7 @@ function cpuEngineMove(){
   const rg = ui.stage && ui.stage.rg ? ui.stage : null;
   const s2 = ui.stage && ui.stage.st2 ? ui.stage : null;
   const res = cpuThink(G, rg ? {type: rg.cpuType, level: rg.level, rng: seeded(hashStr(`rgcpu|${rg.seed}|${rg.n}|${G.ply}`))}
-    : s2 ? {type: s2.cpuType || 'brain', level: CPU_LV[s2.level] ? s2.level : 'normal'}
+    : s2 ? {type: s2.cpuType || 'balance', lv: s2.cpuLv || 40, over: s2.cpuOver || null}
     : {type: ui.cpuType || cpuTypeFor(settings.cpuType), level: CPU_LV[settings.level] ? settings.level : 'normal'});
   if (!res) return null;
   ui.cpuLast = res.info;
@@ -16274,7 +16664,7 @@ function renderGame(){
     seatEl.classList.toggle('abseat', abSeat);
     seatEl.classList.toggle('gfull', abSeat && abFull(G, k) && !G.over);
     if (abSeat) seatEl.style.setProperty('--gg', String(Math.min(1, G.ab.g[k] / abCostOf(G, k)))); else seatEl.style.removeProperty('--gg');
-    if (stageSeat && !(ui.stage.rg && abSeat)) { tt = ui.stage.rg ? (ui.stage.boss ? 'BOSS' : `${ui.stage.n}階`) : ui.stage.boss ? 'BOSS' : STAGE_LEVEL[ui.stage.level]; tc = 'boss'; }
+    if (stageSeat && !(ui.stage.rg && abSeat)) { tt = ui.stage.rg ? (ui.stage.boss ? 'BOSS' : `${ui.stage.n}階`) : ui.stage.boss ? 'BOSS' : levelLabel(ui.stage); tc = 'boss'; }
     else if (!net.on && ui.puzzle && k === 1) { tt = `${ui.puzzle.d}手詰め`; tc = 'boss'; }
     else if (!net.on && ui.boss && k === 0) { tt = `HP ${ui.boss.hp}`; tc = 'hp' + (ui.boss.hp <= BOSS_ME_HIT ? ' low' : ''); }
     else if (bossSeat) { const L = ui.boss.lives, left = L - ui.boss.life + (G.over && ui.boss.cleared ? 0 : 1); tt = 'ライフ ' + '●'.repeat(Math.max(0, left)) + '○'.repeat(L - Math.max(0, left)); tc = 'boss'; }
