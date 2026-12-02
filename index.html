@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="waribashi-version" content="11/28-7">
+<meta name="waribashi-version" content="11/30-1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="指の本数を足して、相手の両手を消したら勝ち。教室の手遊び「わりばし」をスマホで。">
 <meta property="og:title" content="わりばし対戦">
@@ -5542,7 +5542,7 @@ body.ui-pastel .story .st-next{color:#d08a10}
     <section class="panel">
       <h3>イベントのルール</h3>
       <ul class="rules">
-        <li>開催中に遊ぶと、シーズンパスと同じだけイベントptがたまります（オンライン対戦30・勝つと+20、CPU対戦10・勝つと+10、ミッション、ボス、詰めわりばし、ログインなど）。</li>
+        <li>開催中に遊ぶと、シーズンパスと同じだけイベントptがたまります（レート戦30・勝つと+20、CPU対戦10・勝つと+10、ミッション、ボス、詰めわりばし、ログインなど）。カスタムマッチではたまりません。</li>
         <li>特効のチョークや黒板を使っていると、ptが増えます（チョークと黒板の合計、最大+150%）。</li>
         <li>イベント中はガチャがピックアップになり、目玉アイテムが出やすくなります。</li>
         <li>終わってから4日間は結果発表。そのあいだに報酬の受け取りと交換ができます。順位は上位100人まで表示。</li>
@@ -6508,7 +6508,7 @@ const SPLASH_MS = 2600;
 const QUEUE_FRESH = 15000, HEARTBEAT_MS = 5000, RESCAN_MS = 2500, JOIN_WAIT = 12000;
 const ELO_K = 32, BASE_RATE = 1500;
 
-const APP_VERSION = '11/28-7';
+const APP_VERSION = '11/30-1';
 // ----- New version: the page's <head> carries its version (build.py writes it). Now and then, and whenever the app comes
 // back to the front, read the head of the live page; if its version differs, offer a reload. ?debug&vfast checks every few seconds.
 const VER_FAST = (() => { try { const q = new URLSearchParams(location.search); return q.has('debug') && q.has('vfast'); } catch(e) { return false; } })();
@@ -7326,9 +7326,9 @@ function myLevel(){
   for (let t = 1; t <= all; t++) if (!claimed['t' + t]) ready++;
   return {xp, level: L, into: xp - levelBase(L), need: 100 * L, sxp, tier, all, bonus: all - tier, claimed, ready};
 }
-function addXP(n){
+function addXP(n, opt){
   if (!net.fb || !net.uid || !n) return;
-  addEventPt(n);
+  if (!(opt && opt.noEvent)) addEventPt(n);
   const fb = net.fb, sid = seasonId();
   let before = 0, after = 0;
   fb.runTransaction(fb.ref(fb.db, `players/${net.uid}/lv`), cur => {
@@ -12049,6 +12049,8 @@ async function claimGuideDone(){
 
 // ===================== News =====================
 const NEWS = [
+  {id: 'n45', date: '2026-11-30', tag: 'おしらせ', title: '対戦の報酬が2回もらえてしまう不具合を直しました',
+    body: '・同じアカウントで2つのブラウザ（スマホとパソコンなど）から同じ試合に入っていると、試合のあとの報酬が2回分入ることがありました。オンライン対戦の報酬はサーバーが1試合に1回だけ渡すようにしました\n・カスタムマッチでは、イベントptがたまらなくなりました（レート戦・CPU対戦・ミッションなどではこれまでどおりたまります）\n・つなぎ直したり、別の端末に変えたりしても、報酬はこれまでどおり1回分もらえます'},
   {id: 'n44', date: '2026-11-28', tag: 'アップデート', title: 'CPUの「強さ」が100段階になりました',
     body: '・CPUの考え方を作り直して、強さを1〜100の100段階にしました。表示は「超かんたん・かんたん・ふつう・むずかしい・超むずかしい・激ムズ・最強」の7つです\n・強さとは別に「性格」があります（攻撃型・防御型・分身合成型・能力型・バランス型など）。同じ強さでも、性格で戦い方が変わります\n・第1章「わりばし学園」はチュートリアルの章として、1-1の強さ1から少しずつ強くなります（屋上の黒板の王でも18）。手を消せるときも、最初のうちはよく見のがしてくれます\n・CPU対戦の EASY / NORMAL / HARD / EXPERT は、これまでと同じ強さのままです'},
   {id: 'n43', date: '2026-11-28', tag: 'アップデート', title: 'ステージの結果画面を見やすくしました',
@@ -12800,6 +12802,11 @@ const myARating = () => rateOf(net.profile, 'ab');
 // in 能力レート戦 every chalk ability works as often as an R chalk's, whatever its rarity
 // ability rooms and the ability rated queue: both sides need the same chalk rules (11/27-2: the eight newer abilities)
 const AB_RATED_V = '11/27-2', AB_ROOM_V = '11/27-2';
+// Online games whose players all have this page or newer get their rewards from the server (state.srw = 1, see functions/settle.js);
+// with anyone on an older page the pages give them, as before (one browser per account: see recordGame).
+const SRV_REWARD_V = '11/30-1';
+const srvRewardOk = v => typeof v === 'string' && verNum(v) >= verNum(SRV_REWARD_V);
+const newMid = c => c + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const abRatedVerOk = v => typeof v === 'string' && verNum(v) >= verNum(AB_RATED_V);
 const isHost = () => !!(net.on && net.room && net.room.host === net.uid);
 const netPlaying = () => !!(net.on && net.room && net.room.status === 'playing' && net.room.state && net.seat >= 0);
@@ -13428,6 +13435,7 @@ function normState(r){
       sp: two(A.sp, v => +v ? 1 : 0), su: two(A.su, v => +v ? 1 : 0)};
   }
   if (typeof r.mid === 'string') S.mid = r.mid.slice(0, 64);
+  if (+r.srw === 1) S.srw = 1;
   if (r.devs && typeof r.devs === 'object') S.devs = Object.fromEntries(Object.entries(r.devs).slice(0, 8).map(([k, v]) => [k, String(v).slice(0, 24)]));
   return S;
 }
@@ -14323,6 +14331,7 @@ function watchGlobal(fb){
     const before = unlocked(statsOf(net.profile)), mBefore = first ? null : missionState(), prevProfile = net.profile;
     net.profile = s.val();
     net.profileLoaded = true;
+    srvRewardSeen();
     syncPub();
     if (!(net.profile || {}).code) setTimeout(ensureCode, 600);
     if (first) { adoptProfileName(); ensureUnl(); setTimeout(checkLogin, 400); setTimeout(() => { presence(true); watchInvites(); watchFriendData(); migrateFriends(); ensureGuide(); watchLobby(); watchGifts(); }, 0); setTimeout(claimLevels, 1500); }
@@ -14760,8 +14769,11 @@ function startGame(){
     const game = (+cur.games || 0) + 1;
     cur.games = game;
     cur.status = 'playing';
+    if (new Set(uids).size !== uids.length) return undefined;   // one seat per account
     cur.state = initState({n: uids.length, seats: uids, names: uids.map(u => String(ps[u].name || 'ななし').slice(0, 12)),
       game, limit: roomLimit(cur), turnAt: serverNow() + START_GRACE});
+    cur.state.mid = newMid('c');
+    if (uids.every(u => srvRewardOk((ps[u] || {}).v))) cur.state.srw = 1;
     if ((cur.rules || {}).ability === 'on') {
       if (uids.length !== 2 || uids.some(u => !abVerOk(ps[u].v))) return undefined;
       cur.state.ab = abInit(abCid(ps[uids[0]].abc), abCid(ps[uids[1]].abc), 0, abkOf(ps[uids[0]].abk), abkOf(ps[uids[1]].abk));
@@ -14800,19 +14812,34 @@ function bumpStats(fn){
   const fb = net.fb;
   return fb.runTransaction(fb.ref(fb.db, `players/${net.uid}/st`), cur => fn(Object.assign({}, cur || {}))).catch(() => {});
 }
+// My rewards for an online game, when I am knocked out or the game ends.
+// Games made by pages from 11/30-1 on (state.srw): the server gives them, once per match and account, however many
+// browsers the account has in the game; this page only shows them (see srvRewardSeen). Older games: this page gives
+// them, but only one browser per account (the first to mark rooms/<code>/rec/<game>/<uid>), and custom matches give
+// no event points.
 function recordGame(S, newRating, ctx){
   ctx = ctx || {code: net.code, createdAt: net.room && net.room.createdAt, seat: net.seat};
   const seat = ctx.seat;
   if (!S || seat < 0 || !(S.over || !alive(S, seat))) return Promise.resolve();
   const key = `waribashi-rec:${ctx.code}:${ctx.createdAt}:${S.game}`;
+  if (S.srw && S.mid) { srvRewardWait(key, S.mid); return Promise.resolve(); }
   if (counted.has(key) || lsGet(key)) return Promise.resolve();
   counted.add(key); lsSet(key, '1');
+  return onceForMe(ctx.code, `rec/${S.game}`).then(mine => mine ? giveGame(S, newRating, seat, key) : null);
+}
+// One browser per account: whoever marks rooms/<code>/<path>/<uid> first. (A lost connection counts as "not mine": no double.)
+function onceForMe(code, path){
+  if (!net.fb || !net.uid || !code) return Promise.resolve(false);
+  return net.fb.runTransaction(net.fb.ref(net.fb.db, `rooms/${code}/${path}/${net.uid}`), cur => cur ? undefined : true)
+    .then(r => !!(r && r.committed), () => false);
+}
+function giveGame(S, newRating, seat, key){
   const won = S.over && S.over.type === 'win' && S.over.winner === seat ? 1 : 0;
   const draw = S.over && S.over.type === 'draw';
   const mine = S.log.filter(e => e.p === seat), count = k => mine.filter(e => e.k === k).length;
   const kos = mine.filter(e => e.k === 'attack' && e.a === 0).length;
   if (kos) bossDamage(kos * BOSS_GAME_DMG);
-  addXP(XP.online + (won ? XP.onlineWin : 0));
+  addXP(XP.online + (won ? XP.onlineWin : 0), newRating ? null : {noEvent: true});   // custom matches give no event points
   bumpDaily({games: 1, wins: won, rated: newRating ? 1 : 0, custom: newRating ? 0 : 1, merges: count('merge'), splits: count('split'), kos},
     GAME_COINS + (won ? WIN_COINS : 0)).then(g => { rewards.set(key, g); render(); });
   return bumpStats(st => {
@@ -14844,6 +14871,19 @@ function bumpDaily(incs, coins){
     if (grant) d.p.earned = used + grant;
     return d;
   }).then(res => res && res.committed && grant ? addCoins(grant).then(() => grant) : 0).catch(() => 0);
+}
+const srvWait = new Map();   // game record key -> match id, for games the server gives the rewards of
+function srvRewardWait(key, mid){
+  if (rewards.has(key)) return;
+  srvWait.set(key, mid);
+  srvRewardSeen();
+}
+function srvRewardSeen(){
+  if (!srvWait.size) return;
+  const m = (net.profile || {}).mrw || {};
+  let any = false;
+  for (const [key, mid] of srvWait) if (m[mid]) { rewards.set(key, +m[mid].c || 0); srvWait.delete(key); any = true; }
+  if (any) render();
 }
 function addCoins(n){
   if (!net.fb || !net.uid || !n) return Promise.resolve();
@@ -15171,6 +15211,7 @@ async function applyRating(S){
   if (counted.has(key)) return;
   counted.add(key);
   const fb = net.fb, code = net.code, seat = net.seat, room = net.room, uid = net.uid;
+  if (S.srw && S.mid) srvRewardWait(`waribashi-rec:${code}:${room.createdAt}:${S.game}`, S.mid);   // every browser shows what the server gave
   try {
     const res = await fb.runTransaction(fb.ref(fb.db, `rooms/${code}/applied/${uid}`), cur => cur ? undefined : true);
     if (!res.committed) return;
@@ -15181,7 +15222,8 @@ async function applyRating(S){
     render();
     if (ui.rateRes.why) { dbg('rated game not counted: ' + ui.rateRes.why); return; }
     await rewardRated(S, d, room, code);
-    await recordGame(S, d.to, {code, createdAt: room.createdAt, seat});
+    if (S.srw && S.mid) addEventPt(XP.online + (d.score === 1 ? XP.onlineWin : 0));   // the event points of the server's experience
+    else await recordGame(S, d.to, {code, createdAt: room.createdAt, seat});
   } catch(e) {}
 }
 
@@ -15312,7 +15354,7 @@ async function enqueue(sg, create){
     await fb.onDisconnect(meRef).remove();
     const entry = search.mode === 'ab'
       ? Object.assign({mode: 'ab', name: typedName(), ar: myARating(), ts: serverNow(), chalk: myChalk(), stk: myRStreak(), dev: myDevice(), abc: abMine(), abk: abMyChalks(), v: APP_VERSION}, myLook())
-      : Object.assign({name: typedName(), rating: myRating(), ts: serverNow(), chalk: myChalk(), stk: myRStreak(), dev: myDevice()}, myLook());
+      : Object.assign({name: typedName(), rating: myRating(), ts: serverNow(), chalk: myChalk(), stk: myRStreak(), dev: myDevice(), v: APP_VERSION}, myLook());
     await fb.runTransaction(meRef, cur => (sg !== search.gen || (cur && cur.match) || (!cur && !create)) ? undefined : entry);
   } catch(e) { if (sg === search.gen) toast(errText(e, '相手さがしに参加できませんでした'), true); }
 }
@@ -15397,7 +15439,7 @@ async function tryMatch(sg){
                    ab ? {abc: abCid(opp.abc), abk: abkOf(opp.abk), v: String(opp.v || '').slice(0, 16)} : {})};
     const seats = shuffle([net.uid, oppUid]);
     const st = Object.assign(initState({n: 2, seats, names: seats.map(u => pls[u].name), game: 1, limit: RATED_LIMIT, turnAt: 0}),
-      ab ? {abr: 1} : {rated: 1}, {mid: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), devs: {[net.uid]: myDevice(), [oppUid]: pls[oppUid].dev || ''}});
+      ab ? {abr: 1} : {rated: 1}, {mid: newMid('m'), devs: {[net.uid]: myDevice(), [oppUid]: pls[oppUid].dev || ''}}, srvRewardOk(opp.v) ? {srw: 1} : {});
     // 能力レート戦: both loadouts as they were in the queue; every chalk works as often (eq)
     if (ab) { st.ab = abInit(abCid(pls[seats[0]].abc), abCid(pls[seats[1]].abc), 0, abkOf(pls[seats[0]].abk), abkOf(pls[seats[1]].abk)); st.ab.eq = 1; }
     code = await createRoomRecord({kind: RMODES[mode].kind, status:'playing', games:1, rules: Object.assign({}, RATED_RULES, {limit: RATED_LIMIT}, ab ? {ability: 'on'} : {}), players: pls,
